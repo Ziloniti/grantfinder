@@ -3,6 +3,7 @@
 Run locally:  python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 """
 
+import contextlib
 import secrets
 from pathlib import Path
 
@@ -16,7 +17,8 @@ from app import __version__
 from app.auth import LoginRequired, LoginThrottle
 from app.config import Settings, check_production_settings, get_settings
 from app.database import make_engine, make_session_factory
-from app.routes import admin, web
+from app.deps import get_today
+from app.routes import admin, api, web
 from app.templating import templates
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -40,8 +42,30 @@ def _wants_json(request: Request) -> bool:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     check_production_settings(settings)  # fail fast on missing/placeholder secrets
+    engine = make_engine(settings.database_url)
+    session_factory = make_session_factory(engine)
+
+    mcp_server = None
+    if settings.mcp_enabled:
+        # Optional read-only MCP adapter, sharing this app's session factory and services.
+        from integrations.mcp_server import build_mcp_server, transport_security
+
+        def today_for_tools():
+            # Honour the same dependency override as the web/API (deterministic tests).
+            return app.dependency_overrides.get(get_today, get_today)()
+
+        mcp_server = build_mcp_server(session_factory, today_for_tools)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        async with contextlib.AsyncExitStack() as stack:
+            if mcp_server is not None:
+                await stack.enter_async_context(mcp_server.session_manager.run())
+            yield
+        engine.dispose()
 
     app = FastAPI(
+        lifespan=lifespan,
         title=settings.app_name,
         version=__version__,
         # Interactive API docs are disabled in production to limit exposed surface.
@@ -50,8 +74,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None if settings.is_production else "/openapi.json",
     )
     app.state.settings = settings
-    app.state.engine = make_engine(settings.database_url)
-    app.state.session_factory = make_session_factory(app.state.engine)
+    app.state.engine = engine
+    app.state.session_factory = session_factory
     app.state.login_throttle = LoginThrottle(settings.login_max_failures, settings.login_lockout_seconds)
 
     @app.middleware("http")
@@ -82,6 +106,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     app.include_router(admin.router)
     app.include_router(web.router)
+    app.include_router(api.router)
+
+    if mcp_server is not None:
+        # Streamable HTTP, stateless, plain JSON responses: suits read-only tools and proxies.
+        # The route is added at the exact path /mcp (no redirect to /mcp/).
+        mcp_app = mcp_server.streamable_http_app(
+            streamable_http_path="/mcp",
+            stateless_http=True,
+            json_response=True,
+            transport_security=transport_security(settings.mcp_allowed_hosts, settings.mcp_allowed_origins),
+        )
+        app.router.routes.extend(mcp_app.routes)
 
     @app.get("/healthz", tags=["operations"])
     def healthz() -> dict[str, str]:

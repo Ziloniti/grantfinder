@@ -5,7 +5,7 @@ GrantFinder is a web application for finding and managing funding opportunities 
 - people using the web interface (dashboard, searchable list, details, admin editing), and
 - an AI assistant using read-only tools (REST API / optional MCP adapter).
 
-> **Status:** early development (Stage 3: fictional demo dataset). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> **Status:** Stage 7 of 9 done: web app, admin editing, read-only REST API and MCP server. Docker packaging and documentation are next. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 >
 > All demo data in this project will be **fictional**.
 
@@ -71,12 +71,64 @@ Foreign keys are enforced on every SQLite connection. Domain rules (score 1–10
 
 The script only writes into an **empty** database. If any data exists, it changes nothing, so it is safe to run repeatedly and never overwrites edits. It has no reset option; to start over in development, delete the local `data/grantfinder.db` yourself and migrate again.
 
+## Web interface
+
+| Path | Who | What |
+|---|---|---|
+| `/` | everyone | Dashboard: open calls, deadlines in 30 days, pipeline |
+| `/opportunities` | everyone | Search, 10 filters, sorting, pagination |
+| `/opportunities/{id}` | everyone | Full record |
+| `/programmes` | everyone | Programme list |
+| `/login` | admin | Sign in (single administrator) |
+| `/opportunities/new`, `/opportunities/{id}/edit` | admin | Validated add/edit forms |
+| `/programmes/new`, `/programmes/{id}/edit` | admin | Programme add/edit (no deletion) |
+
+Administrator setup (password is never stored in plain text or shell history):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.hash_password      # paste the printed line into .env
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"   # GRANTFINDER_SESSION_SECRET
+```
+
+## Read-only REST API
+
+| Endpoint | Description |
+|---|---|
+| `GET /healthz` | Liveness check |
+| `GET /api/v1/programmes` | Programmes with opportunity counts |
+| `GET /api/v1/opportunities` | Search: `q`, `programme_id`, `status` (repeatable), `deadline_state` (open/upcoming/expired/rolling/unknown), `deadline_within_days`, `min_funding_eur`, `funding_basis`, `trl`, `consortium_requirement`, `min_relevance`, `sort`, `page`, `page_size` (≤ 100). Unknown parameters → 422 |
+| `GET /api/v1/opportunities/{id}` | One record (404 if absent) |
+| `GET /api/v1/deadlines?days=30` | Fixed deadlines from today to today + days (0–365) |
+| `GET /api/v1/summary` | Dashboard counts |
+
+There are no public write endpoints.
+
+## MCP server (AI tools)
+
+The app serves a read-only MCP endpoint at **`/mcp`** (Streamable HTTP, stateless, JSON responses), built with the official `mcp` Python SDK. Add `https://<host>/mcp` to Claude as a custom connector. The tools call the same service functions and database as the website.
+
+| Tool | Use it when | Returns |
+|---|---|---|
+| `search_opportunities` | Finding calls by keyword, programme, status, deadline state, TRL, minimum funding, funding basis, consortium rule, relevance | Matching rows with source links, total, and counts/notes for records excluded because a value is unknown; a clear message when nothing matches |
+| `get_opportunity_details` | Details of one call by id | Full record, or `found: false` with a message |
+| `get_upcoming_deadlines` | "What closes in the next N days?" | Fixed deadlines today…today+N with `days_remaining` and source links |
+| `list_programmes` | Which programmes exist | Programmes with ids and counts |
+
+All tools are annotated `readOnlyHint: true`; none can write data or run SQL. Host headers are checked (DNS-rebinding protection): set `GRANTFINDER_MCP_ALLOWED_HOSTS` to include the public hostname.
+
+Check a running endpoint end-to-end with the official client:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.mcp_smoke http://127.0.0.1:8010/mcp
+```
+
 ## Project layout
 
 ```text
 app/            FastAPI application (config, database, models; later routes, services, templates)
 migrations/     Alembic migration scripts
-scripts/        command-line utilities (demo data seeding)
+scripts/        command-line utilities (seeding, password hash, MCP smoke test)
+integrations/   MCP adapter (thin layer over app/tools.py)
 tests/          pytest test suite
 docs/           development status, RTU documentation (Latvian)
 uzvednes.md     prompt journal (Latvian)

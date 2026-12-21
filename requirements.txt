@@ -9,4 +9,5 @@ Jinja2==3.1.6
 python-multipart==0.0.37  # HTML form parsing
 itsdangerous==2.2.0  # signed session cookies
 argon2-cffi==25.1.0  # Argon2id password hashing
+mcp==2.4.0  # official MCP Python SDK (MCPServer, Streamable HTTP)
 tzdata==2026.6  # IANA time zones (Europe/Riga) on Windows / slim images

@@ -31,8 +31,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 3 | Idempotent synthetic demo dataset | [done] `a14de92` |
 | 4 | Search and validation services | [done] `ff0c3c5` |
 | 5 | Dashboard and opportunity views | [done] `621d82b` |
-| 6 | Administrator authentication and validated editing | [done] |
-| 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [pending] |
+| 6 | Administrator authentication and validated editing | [done] `60ed663` |
+| 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [done] |
 | 8 | Docker packaging and persistence | [pending] |
 | 9 | RTU technical description and user guide | [pending] |
 
@@ -133,4 +133,21 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
 - **Forms:** field-specific messages next to each input (`aria-invalid`, `aria-describedby`), a summary of errors at the top, entered values preserved, nothing saved on error (400). Flash message after a successful save.
 - **Bug found and fixed:** cross-field rules (TRL order, deadline/date) ran only after all single-field rules passed, so users had to submit twice to see every error. Found by `test_invalid_form_shows_field_errors_and_keeps_values`. Regression tests were added in `test_validation.py` (`uzvednes.md` mistake #5).
 - **Commands and results:** `pytest -q` → 155 passed.
-- **Commit:** `feat: add administrator authentication and validated editing` (hash recorded in Stage 7).
+- **Commit:** `feat: add administrator authentication and validated editing` `60ed663`. (The RTU checklist update for Stage 6 failed in the doc script and was committed with Stage 7.)
+
+### 2026-12-21: Stage 7: read-only REST API and MCP tools [done]
+
+- **Scope:** REST API `/api/v1/*` (programmes, opportunities search, detail, deadlines, summary); transport-independent tool functions (`app/tools.py`); MCP adapter (`integrations/mcp_server.py`) served by the main app at `/mcp`; MCP smoke-test script.
+- **Library check:** installed `mcp` 2.4.0. In 2.x, `FastMCP` is renamed `MCPServer` (`mcp.server.mcpserver`); `mcp.server.fastmcp` raises an explanatory ModuleNotFoundError. API verified by reading the installed source: `streamable_http_app(streamable_http_path, stateless_http, json_response, transport_security)`; the session manager must run in the host app's lifespan, and `.run()` works once per instance.
+- **Design decisions:**
+  - MCP is served **inside the main app process** (one process and one SQLite writer; the same session factory and services). It is added as the exact route `/mcp` (no `/mcp/` redirect, which could break POST clients). It can be switched off with `GRANTFINDER_MCP_ENABLED=false`; the web app works without it (tested).
+  - Transport: Streamable HTTP, stateless, JSON responses (no SSE streams needed for read-only tools; proxy-friendly). GET `/mcp` → 405.
+  - DNS-rebinding protection: Host must be in `GRANTFINDER_MCP_ALLOWED_HOSTS` (default `127.0.0.1:*,localhost:*`); Origin, when sent, must be in `GRANTFINDER_MCP_ALLOWED_ORIGINS` (default `https://claude.ai,https://claude.com`). **The public hostname must be added at deployment; which Origin header the Claude connector sends is to be verified at deployment.**
+  - 4 tools (the brief requires ≥ 3): `search_opportunities`, `get_opportunity_details`, `get_upcoming_deadlines`, `list_programmes`. Each description begins "Use this …" (when to use it); each is annotated `readOnlyHint=true, destructiveHint=false`. Each result includes `reference_date` and a data notice (fictional demo data; a match is not eligibility). Not-found and empty results are explicit (`found: false`, `message`). Invalid arguments → MCP tool error.
+  - The MCP tools use the same "today" dependency as the web and API (test override honoured).
+  - REST API: query parameters validated by the same `OpportunitySearch` model (unknown parameters → 422; page_size ≤ 100; days 0–365). There are no write methods (POST/PUT/DELETE → 405).
+- **Commands and results:**
+  - `pytest -q` → 182 passed (incl. `test_site_api_and_tool_agree_before_and_after_web_edit`: dashboard, `/api/v1/deadlines` and the MCP tool over HTTP agree before and after editing a deadline through the authenticated web form).
+  - Live end-to-end: uvicorn on 127.0.0.1:8010 with the seeded dev DB, `python -m scripts.mcp_smoke http://127.0.0.1:8010/mcp` (official MCP client over HTTP) → tools listed, 5 deadlines in 30 days, TRL 6 + solo: 5 (3 excluded as unknown), details found, ID 999999 → found=false, **OK**.
+- **Pending:** connecting from Claude as a custom connector (needs the public HTTPS URL) and the 5 T2 screenshots.
+- **Commit:** `feat: expose read-only REST API and MCP tools` (hash recorded in Stage 8).
