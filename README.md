@@ -5,7 +5,9 @@ GrantFinder is a web application for finding and managing funding opportunities 
 - people using the web interface (dashboard, searchable list, details, admin editing), and
 - an AI assistant using read-only tools (REST API / optional MCP adapter).
 
-> **Status:** Stages 1–8 done: web app, admin editing, read-only REST API, MCP server and Docker packaging. Deployment is prepared but not yet executed. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> **Status:** Stages 1–9 done (code, tests, packaging, documentation). Public deployment is prepared but not yet executed.
+>
+> Latvian course documentation: [technical description](docs/TEHNISKAIS_APRAKSTS.md), [user guide](docs/LIETOTAJA_PAMACIBA.md), [prompt journal](uzvednes.md), [T1–T3 draft](docs/DARBA_LAPA_T1_T3.md). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 >
 > All demo data in this project will be **fictional**.
 

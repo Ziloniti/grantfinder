@@ -33,8 +33,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 5 | Dashboard and opportunity views | [done] `621d82b` |
 | 6 | Administrator authentication and validated editing | [done] `60ed663` |
 | 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [done] `ca22e03` |
-| 8 | Docker packaging and persistence | [done]: container build pending on Spark 2 |
-| 9 | RTU technical description and user guide | [pending] |
+| 8 | Docker packaging and persistence | [done] `e3eef1d`: container build pending on Spark 2 |
+| 9 | RTU technical description and user guide | [done] |
 
 ## Log
 
@@ -160,4 +160,23 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
   - `pytest -q` → 188 passed.
   - Production-mode restart check with real processes (`scripts/start.py`, temporary database, port 8012, generated test credentials, not stored): run 1 migrated and seeded 18 records; signed in through the form; created record 19; invalid submit → 400 with "This field cannot be empty." and "Relevance score must be between 1 and 10."; stopped. Run 2: "Database already contains data (5 programmes, 19 opportunities). Nothing was changed."; record 19 still shown; `mcp_smoke` OK; cookie flags `httponly; samesite=lax; secure`; HSTS and CSP present; `/docs` → 404.
 - **Pending (needs Docker on Spark 2):** `docker compose build` on arm64, `healthy` status, volume persistence across `down`/`up`, Compose reading the single-quoted hash, backup/restore test, ARM64 wheels for all dependencies (all are pure Python or publish manylinux aarch64 wheels, but not yet verified by an actual build).
-- **Commit:** `build: package application for persistent multi-architecture deployment` (hash recorded in Stage 9).
+- **Commit:** `build: package application for persistent multi-architecture deployment` `e3eef1d`.
+
+### 2026-12-21: GitHub publication [done]
+
+- Owner created the public repository <https://github.com/Ziloniti/grantfinder> (to be made private after the defence) and gave the URL. Before pushing: all tracked files and the full history were scanned (no internal IPs, host or user names, personal email, keys, hashes, `.env`, databases or master prompt). Literal test-only passwords in tests were replaced with random per-run values (`test: generate random test credentials instead of literal strings`, `b280d87`).
+- `git remote add origin https://github.com/Ziloniti/grantfinder.git`; `git push -u origin main` → new branch main.
+
+### 2026-12-21: Stage 9: RTU documentation [done]
+
+- **Files:** `docs/TEHNISKAIS_APRAKSTS.md` (architecture and ER diagrams, tables and rules, MCP tools and flow, why tools are read-only, API, security, run, deploy, tests, limitations, "how to add a field safely"), `docs/LIETOTAJA_PAMACIBA.md` (site steps, admin editing, invalid input messages, connecting Claude, troubleshooting), `docs/DARBA_LAPA_T1_T3.md` (T1 filled; T2 questions and expected answers from the seeded data; T3 links), `docs/PREZENTACIJA.md` (9-slide fact outline), `docs/ekranuznemumi/README.md` (what the 5 real screenshots must show; none taken yet).
+- T2 expected answers are checked against the service tests (`test_upcoming_deadlines_window_is_inclusive_and_ordered`, `test_demo_question_trl6_solo`, `test_details_tool_found_and_not_found`, `test_site_api_and_tool_agree_before_and_after_web_edit`). They are valid if the server is seeded on 21.12.2026; otherwise read them from the site first.
+- **Commands and results:** `pytest -q` → 188 passed.
+
+## Remaining (owner actions, in order)
+
+1. Deploy on Spark 2 following `docs/DEPLOYMENT.md` (create `.env` with the hash/secret there; `GRANTFINDER_SEED_DEMO_DATA=true`; add `grantfinder.blackprint.uk` to `GRANTFINDER_MCP_ALLOWED_HOSTS`). Verify `healthy`, `/healthz`, `mcp_smoke`, restart persistence.
+2. Cloudflare Tunnel route `grantfinder.blackprint.uk` → `http://127.0.0.1:8000` (owner authorisation required). Verify on a phone.
+3. Add the custom connector in Claude; run T2 questions 1–5; save `docs/ekranuznemumi/1.png`–`5.png`; fill in T2 "Sakrīt".
+4. Visual desktop and mobile check of the site.
+5. Presentation file (V8), final commit and push, ZIP `Kalnins_Karlis_noslegums.zip` from the final GitHub revision (no `.env`, databases or backups), signed work sheet (T1–T3).

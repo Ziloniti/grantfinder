@@ -116,3 +116,16 @@ Piezīme: tajā pašā testā bija arī testa kļūda. Vērtība `"not a url"` s
 - **Pierādījums:** `app/templates/base.html` 7. rinda: `href="{{ url_for('static', path='css/app.css') }}"`; Starlette `url_for` atgriež pilnu URL no pieprasījuma shēmas.
 - **Labojums:** saite aizstāta ar relatīvu `/static/css/app.css`; uvicorn uzticas `X-Forwarded-*` galvenēm no lokālā porta.
 - **Pārbaude:** regresijas tests `test_stylesheet_link_is_relative`; galīgā pārbaude būs publicētajā HTTPS adresē (tālrunī).
+
+---
+
+## 2026-12-21: GitHub un 9. posms: dokumentācija
+
+**Uzvedne:**
+> [ekrānuzņēmums no tukša GitHub repozitorija] Šeit ir Git repozitorijs (šodien tam jābūt publiskam, pēc prezentācijas padarīsim privātu): https://github.com/Ziloniti/grantfinder. Un jā, sāc 9. posmu.
+
+**MI darbības:**
+- Pirms publicēšanas MI pārbaudīja visus failus un visu Git vēsturi (nav IP adrešu, iekšējo resursdatoru nosaukumu, e-pasta, atslēgu, `.env`, datubāzu). MI pamanīja, ka testos ir burtiskas testa paroles, kuras vērtētājs varētu uzskatīt par parolēm kodā (O7), un aizstāja tās ar nejaušām vērtībām katrā palaišanā. Vēsture netika pārrakstīta: agrākās virknes nekad nav aizsargājušas nevienu sistēmu.
+- Pievienoja `origin` un nosūtīja `main` uz GitHub.
+- Uzrakstīja latviešu dokumentāciju: tehnisko aprakstu, lietotāja pamācību, T1–T3 melnrakstu, prezentācijas plānu un ekrānuzņēmumu instrukciju. Ekrānuzņēmumi netika izdomāti: tos var uzņemt tikai pēc publicēšanas.
+- Pārbaudot savus dokumentus, MI izlaboja vairākas neprecizitātes, pirms tās nonāca Git: T2 melnrakstā 3 ieraksti ar nezināmu TRL bija nosaukti par „atvērtiem” (viens ir pagājis, viens ar mainīgu termiņu); tehniskajā aprakstā bija norādīti 189 testi (ir 188); statusa failā bija nepareizs commit hash (izlabots uz `b280d87`).
