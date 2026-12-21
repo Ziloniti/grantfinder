@@ -129,3 +129,16 @@ Piezīme: tajā pašā testā bija arī testa kļūda. Vērtība `"not a url"` s
 - Pievienoja `origin` un nosūtīja `main` uz GitHub.
 - Uzrakstīja latviešu dokumentāciju: tehnisko aprakstu, lietotāja pamācību, T1–T3 melnrakstu, prezentācijas plānu un ekrānuzņēmumu instrukciju. Ekrānuzņēmumi netika izdomāti: tos var uzņemt tikai pēc publicēšanas.
 - Pārbaudot savus dokumentus, MI izlaboja vairākas neprecizitātes, pirms tās nonāca Git: T2 melnrakstā 3 ieraksti ar nezināmu TRL bija nosaukti par „atvērtiem” (viens ir pagājis, viens ar mainīgu termiņu); tehniskajā aprakstā bija norādīti 189 testi (ir 188); statusa failā bija nepareizs commit hash (izlabots uz `b280d87`).
+
+---
+
+## 2026-12-21: Uzvedne darbam ar Claude uz servera un aizsardzība pret noslēpumu publicēšanu
+
+**Uzvedne:**
+> Vai vari izveidot uzvednes MD failu Claude čata versijai? Vēlāk piekļūšu Spark 2 un varēšu strādāt ar Claude tieši uz servera, nevis kopēt šeit. Norādi arī, ka dokumenti un faili ar parolēm netiek augšupielādēti publiskajā Git repozitorijā. Tos neiekļaujam arī gala dokumentos.
+
+**MI darbības:**
+- Izveidoja `docs/CLAUDE_DEPLOYMENT_PROMPT.md`: uzvedni ielīmēšanai Claude čatā ar projekta stāvokli, stingriem drošības noteikumiem (noslēpumi tikai `.env` uz servera; neielīmēt tos čatā; piezīmes ar parolēm tikai mapē `private/`; nekad `down -v`; Cloudflare izmaiņas tikai ar īpašnieka apstiprinājumu), soļiem ar gaidāmajiem rezultātiem, T2 ekrānuzņēmumu procedūru un ZIP veidošanu ar `git archive`. Failā nav iekšējo adrešu vai lietotājvārdu.
+- Izveidoja pārbaudes skriptu `scripts/check_no_secrets.py`, kas aptur publicēšanu, ja Git failos vai ZIP arhīvā ir `.env`, datubāzes, rezerves kopijas, atslēgas, paroļu jaucējvērtības vai citi noslēpumi; papildināja `.gitignore`; pievienoja 4 testus.
+- Pirmajā versijā noteikums „paroles jaucējvērtība” kļūdaini atzīmēja testu, kas tikai pārbauda jaucējvērtības *prefiksu* (`$argon2id$`). Kļūda pamanīta pašas pārbaudes palaišanā, pirms commit. Noteikums tika sašaurināts, lai tas prasītu īstu jaucējvērtības struktūru. Tests tagad pārbauda, ka katrs aizliegtais fails tiek atzīmēts. Rezultāts: `Checked 83 files: OK`, 192 testi izpildīti.
+

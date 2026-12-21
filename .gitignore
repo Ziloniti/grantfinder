@@ -16,6 +16,13 @@ venv/
 !.env.example
 *.pem
 *.key
+*.secret
+*credentials*
+# Put any notes that contain passwords, hashes, tokens or test logins here: never committed.
+private/
+secrets/
+# Cloudflare tunnel credentials / config with tokens
+cloudflared/
 
 # Runtime data: databases, backups, logs
 data/

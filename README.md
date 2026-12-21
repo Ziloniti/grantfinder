@@ -140,12 +140,23 @@ Production-like run without Docker (same entry point):
 $env:GRANTFINDER_PORT = "8010"; .\.venv\Scripts\python.exe -m scripts.start
 ```
 
+## Publishing safely (no secrets in Git or the ZIP)
+
+Never commit or upload `.env`, password hashes, session secrets, tunnel tokens, databases, backups, logs, or notes containing test logins. Keep such notes in `private/` (git-ignored). Before every push and before handing in the archive, run:
+
+```bash
+python -m scripts.check_no_secrets                                   # Git-tracked files
+python -m scripts.check_no_secrets --zip ../Kalnins_Karlis_noslegums.zip   # the submission ZIP
+```
+
+Both must print `OK`. Build the ZIP with `git archive` from the final commit (see [docs/CLAUDE_DEPLOYMENT_PROMPT.md](docs/CLAUDE_DEPLOYMENT_PROMPT.md)), so untracked files cannot slip in.
+
 ## Project layout
 
 ```text
 app/            FastAPI application (config, database, models; later routes, services, templates)
 migrations/     Alembic migration scripts
-scripts/        command-line utilities (seeding, password hash, MCP smoke test)
+scripts/        command-line utilities (seeding, password hash, MCP smoke test, secret check)
 integrations/   MCP adapter (thin layer over app/tools.py)
 tests/          pytest test suite
 docs/           development status, RTU documentation (Latvian)

@@ -15,7 +15,7 @@
 ## Rules
 - Stack: FastAPI, Jinja2, SQLAlchemy 2 + Alembic, SQLite, Pydantic, pytest. Modular monolith.
 - Pin dependencies in `requirements.txt` (runtime) / `requirements-dev.txt` (dev). Install only into `.venv`.
-- Never commit secrets, `.env`, databases, backups, logs or the master prompt (it contains internal infra details).
+- Never commit secrets, `.env`, databases, backups, logs or the master prompt (it contains internal infra details). Notes with passwords or logins go in `private/` (ignored). Run `python -m scripts.check_no_secrets` before every push and `--zip` on the submission archive.
 - Demo data is fictional only (example.com links). No employer data.
 - No deploy, push, remote repo, Cloudflare or Spark access without explicit owner approval.
 - Course brief: `Nosleguma_darba_prasibas.pdf` (local, git-ignored). MCP server is mandatory (V3/O4/O5); T1 approved.

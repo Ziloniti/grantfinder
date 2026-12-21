@@ -171,12 +171,20 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
 
 - **Files:** `docs/TEHNISKAIS_APRAKSTS.md` (architecture and ER diagrams, tables and rules, MCP tools and flow, why tools are read-only, API, security, run, deploy, tests, limitations, "how to add a field safely"), `docs/LIETOTAJA_PAMACIBA.md` (site steps, admin editing, invalid input messages, connecting Claude, troubleshooting), `docs/DARBA_LAPA_T1_T3.md` (T1 filled; T2 questions and expected answers from the seeded data; T3 links), `docs/PREZENTACIJA.md` (9-slide fact outline), `docs/ekranuznemumi/README.md` (what the 5 real screenshots must show; none taken yet).
 - T2 expected answers are checked against the service tests (`test_upcoming_deadlines_window_is_inclusive_and_ordered`, `test_demo_question_trl6_solo`, `test_details_tool_found_and_not_found`, `test_site_api_and_tool_agree_before_and_after_web_edit`). They are valid if the server is seeded on 21.12.2026; otherwise read them from the site first.
-- **Commands and results:** `pytest -q` → 188 passed.
+- **Commands and results:** `pytest -q` → 188 passed. Commit `docs: add Latvian RTU documentation (Stage 9)` (`1c7c921`), pushed.
+
+### 2026-12-21: Server handoff prompt and publication guard [done]
+
+- Owner request: a prompt file for continuing with Claude (chat) directly on the server, and a rule that files with passwords are never uploaded to the public repository or included with the final documents.
+- `docs/CLAUDE_DEPLOYMENT_PROMPT.md`: paste-in prompt with project state, hard rules (secrets stay in `.env` on the server, redaction, `private/` for login notes, no `down -v`, no Cloudflare change without explicit yes, honesty), step-by-step deployment with expected outputs, the known risks (Compose `$` in the hash, MCP Host/Origin), T2 screenshots, doc updates, the ZIP via `git archive` and the post-defence private switch. No internal addresses or user names.
+- `scripts/check_no_secrets.py`: blocks forbidden files (`.env`, databases, `data/`, backups, `private/`, keys, tunnel credentials, master prompt, course PDF, logs) and secret-looking content (Argon2 hashes, session secret values, private keys, tunnel and GitHub tokens, private network addresses) in Git-tracked files or a ZIP (`--zip`). `.gitignore` extended (`private/`, `secrets/`, `cloudflared/`, `*credentials*`, `*.secret`).
+- **Commands and results:** `python -m scripts.check_no_secrets` → `Checked 83 files: OK`; `pytest -q` → 192 passed (4 new tests).
+- **Note:** the master prompt originally said not to install Claude Code on the servers; the handoff prompt is written for Claude chat (owner runs commands and pastes redacted output). Whether to run a local Claude agent on the server is the owner's decision.
 
 ## Remaining (owner actions, in order)
 
-1. Deploy on Spark 2 following `docs/DEPLOYMENT.md` (create `.env` with the hash/secret there; `GRANTFINDER_SEED_DEMO_DATA=true`; add `grantfinder.blackprint.uk` to `GRANTFINDER_MCP_ALLOWED_HOSTS`). Verify `healthy`, `/healthz`, `mcp_smoke`, restart persistence.
+1. Deploy on Spark 2 following `docs/DEPLOYMENT.md` (with `docs/CLAUDE_DEPLOYMENT_PROMPT.md` pasted into a Claude chat) (create `.env` with the hash/secret there; `GRANTFINDER_SEED_DEMO_DATA=true`; add `grantfinder.blackprint.uk` to `GRANTFINDER_MCP_ALLOWED_HOSTS`). Verify `healthy`, `/healthz`, `mcp_smoke`, restart persistence.
 2. Cloudflare Tunnel route `grantfinder.blackprint.uk` → `http://127.0.0.1:8000` (owner authorisation required). Verify on a phone.
 3. Add the custom connector in Claude; run T2 questions 1–5; save `docs/ekranuznemumi/1.png`–`5.png`; fill in T2 "Sakrīt".
 4. Visual desktop and mobile check of the site.
-5. Presentation file (V8), final commit and push, ZIP `Kalnins_Karlis_noslegums.zip` from the final GitHub revision (no `.env`, databases or backups), signed work sheet (T1–T3).
+5. Presentation file (V8), final commit and push, ZIP `Kalnins_Karlis_noslegums.zip` from the final GitHub revision (build with `git archive`, verify with `python -m scripts.check_no_secrets --zip`; no `.env`, databases or backups), signed work sheet (T1–T3).
