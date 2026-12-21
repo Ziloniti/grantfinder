@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository and working copy (deployment target is Linux).
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.zip binary

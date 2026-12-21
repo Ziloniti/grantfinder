@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets and local configuration (only .env.example is committed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data: databases, backups, logs
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+*.bak
+*.log
+
+# Submission archive (built only after verification)
+*.zip
+
+# Owner's master prompt: contains internal infrastructure details, kept out of Git
+GrantFinder_Claude_Code_Master_Prompt.md
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

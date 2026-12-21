@@ -1,0 +1,4 @@
+# Development and test dependencies (not installed in the production image).
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.18.1  # used by FastAPI/Starlette TestClient (plain httpx is deprecated there)
