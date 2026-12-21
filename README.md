@@ -5,7 +5,7 @@ GrantFinder is a web application for finding and managing funding opportunities 
 - people using the web interface (dashboard, searchable list, details, admin editing), and
 - an AI assistant using read-only tools (REST API / optional MCP adapter).
 
-> **Status:** Stage 7 of 9 done: web app, admin editing, read-only REST API and MCP server. Docker packaging and documentation are next. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> **Status:** Stages 1–8 done: web app, admin editing, read-only REST API, MCP server and Docker packaging. Deployment is prepared but not yet executed. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 >
 > All demo data in this project will be **fictional**.
 
@@ -13,7 +13,7 @@ GrantFinder is a web application for finding and managing funding opportunities 
 
 - Python 3.12 (deployment target 3.12.3; local development uses 3.12.10)
 - Git
-- Docker Compose (optional, added in a later stage)
+- Docker Compose (deployment; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
 
 ## Local setup
 
@@ -120,6 +120,22 @@ Check a running endpoint end-to-end with the official client:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.mcp_smoke http://127.0.0.1:8010/mcp
+```
+
+## Docker
+
+```bash
+touch .env && chmod 600 .env      # then fill it as described in docs/DEPLOYMENT.md
+docker compose up -d --build
+curl -s http://127.0.0.1:8000/healthz
+```
+
+On start the container applies migrations, optionally seeds demo data into an empty database, and runs one uvicorn process as a non-root user. The SQLite database lives in the named volume `grantfinder-data`, which survives restarts, `docker compose down` and rebuilds. **Never use `docker compose down -v`** (it deletes the volume). Backup: `docker compose exec grantfinder python -m scripts.backup_db`. Full steps, Cloudflare Tunnel and restore are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Production-like run without Docker (same entry point):
+
+```powershell
+$env:GRANTFINDER_PORT = "8010"; .\.venv\Scripts\python.exe -m scripts.start
 ```
 
 ## Project layout

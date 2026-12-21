@@ -32,9 +32,9 @@ Termiņš: iesniegšana un aizstāvēšana **21.12.2026**.
 | Nr. | Prasība | Pierādījums / stāvoklis | Statuss |
 |---|---|---|---|
 | O1 | Tīmekļa lapa: ≥ 3 skati (saraksts ar meklēšanu, ieraksta skats, forma) | `/opportunities`, `/opportunities/{id}`, `/opportunities/new`, `/opportunities/{id}/edit`, `/`, `/programmes`; automātiski testi. Jāpārbauda vizuāli datorā un telefonā | [pending] |
-| O2 | ≥ 2 saistītas tabulas, ≥ 15 ieraksti, dati saglabājas pēc pārstartēšanas | `programmes` 1→N `opportunities` (FK, RESTRICT); 5 + 18 fiktīvi ieraksti; tests `test_data_persists_after_engine_restart`. Jāpārbauda arī publicētajā serverī | [pending] |
+| O2 | ≥ 2 saistītas tabulas, ≥ 15 ieraksti, dati saglabājas pēc pārstartēšanas | `programmes` 1→N `opportunities` (FK, RESTRICT); 5 + 18 fiktīvi ieraksti; lokāli pārbaudīts ar reāliem procesiem: ieraksts pievienots formā, serveris pārstartēts, ieraksts redzams (19 → 19). Jāpārbauda arī Docker sējumā uz Spark 2 | [pending] |
 | O3 | Serveris noraida ≥ 2 nederīgas ievades ar saprotamu paziņojumu | >15 noteikumi ar paziņojumiem pie lauka (piem., „Relevance score must be between 1 and 10.”, „Maximum TRL must be greater than or equal to minimum TRL.”, „A fixed deadline needs a date.”); nekas netiek saglabāts; testi `test_validation.py`, `test_auth.py` | [done] lokāli |
 | O4 | MCP: ≥ 3 tikai lasīšanas rīki, apraksts pasaka, kad lietot; „nav atrasts” | 4 rīki `/mcp` (readOnlyHint), apraksti sākas ar „Use this…”, `found:false`/`message`; testi `test_mcp.py`; lokāls E2E ar oficiālo MCP klientu OK. Jāpārbauda ar Claude pēc publicēšanas | [pending] |
 | O5 | Lapa un MCP serveris pieejami internetā | Spark 2 + Cloudflare Tunnel (grantfinder.blackprint.uk) | [pending] |
-| O6 | ≥ 8 saprotami commit pa posmiem | 7 commit | [pending] |
+| O6 | ≥ 8 saprotami commit pa posmiem | 8 commit | [pending] |
 | O7 | Nav paroļu/atslēgu kodā un Git vēsturē; izdomāti dati | `.env` git-ignorēts, secret scan pirms katra commit; visi dati fiktīvi (example.com) | [pending] |

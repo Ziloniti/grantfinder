@@ -1,0 +1,33 @@
+# GrantFinder deployment (see docs/DEPLOYMENT.md).
+#   docker compose up -d --build
+# NEVER run `docker compose down -v` on a live deployment: -v deletes the database volume.
+services:
+  grantfinder:
+    build: .
+    image: grantfinder:local
+    container_name: grantfinder
+    restart: unless-stopped
+    # Deployment-only secrets (admin password hash, session secret, public host). Not in Git.
+    env_file: .env
+    environment:
+      GRANTFINDER_ENVIRONMENT: production
+      GRANTFINDER_DATABASE_URL: sqlite:////app/data/grantfinder.db
+      # The port is published on the host loopback only, so the only client that can reach the
+      # container is a local reverse proxy / cloudflared; trust its X-Forwarded-* headers.
+      GRANTFINDER_FORWARDED_ALLOW_IPS: "*"
+    ports:
+      # Loopback only: not reachable from the LAN or the internet except through the tunnel.
+      - "127.0.0.1:${GRANTFINDER_HOST_PORT:-8000}:8000"
+    volumes:
+      - grantfinder-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  grantfinder-data:
+    name: grantfinder-data

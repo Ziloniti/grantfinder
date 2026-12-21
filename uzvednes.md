@@ -2,7 +2,7 @@
 
 Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurnāls. Noslēpumi tiek rediģēti. Tiek reģistrētas tikai reālas MI kļūdas.
 
-**Reālo MI kļūdu skaits:** 5 (nepieciešamas ≥ 3). Žurnāls tiek turpināts.
+**Reālo MI kļūdu skaits:** 6 (nepieciešamas ≥ 3). Žurnāls tiek turpināts.
 
 ---
 
@@ -101,3 +101,18 @@ Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurn�
 - **Pārbaude:** pievienoti regresijas testi `test_cross_field_errors_reported_with_other_errors` un `test_cross_field_check_skipped_when_compared_field_invalid`; kopā 155 passed.
 
 Piezīme: tajā pašā testā bija arī testa kļūda. Vērtība `"not a url"` satur atstarpes, tāpēc lietotne pareizi atbildēja „cannot contain spaces”, nevis gaidīto paziņojumu par shēmu. Tests tika izlabots; lietotnes uzvedība bija pareiza.
+
+---
+
+## 2026-12-21: 7.–8. posms: REST API, MCP serveris, Docker
+
+**MI darbības (saīsināti):**
+- 7. posms: MI pārbaudīja instalētās `mcp` 2.4.0 bibliotēkas pirmkodu, jo 2.x versijā `FastMCP` ir pārdēvēts par `MCPServer`. MCP serveris ar 4 tikai lasīšanas rīkiem darbojas tajā pašā procesā `/mcp` (Streamable HTTP, bez stāvokļa, JSON atbildes) un izmanto tos pašus servisus un datubāzi kā lapa. Tests pierāda, ka lapa, API un MCP rīks pēc termiņa maiņas web formā rāda vienu un to pašu. Oficiālais MCP klients pret palaistu serveri: OK.
+- 8. posms: Dockerfile (ne-root lietotājs, veselības pārbaude), Compose (tikai 127.0.0.1, nosaukts sējums), starta skripts (migrācijas → sēklošana tikai tukšā DB → uvicorn), rezerves kopiju skripts un izvietošanas instrukcija. O2 pārbaudīts ar reāliem procesiem: ieraksts pievienots formā, serveris pārstartēts, ieraksts saglabājies.
+
+### MI kļūda #6: absolūta CSS saite būtu salauzusi stilu aiz HTTPS tuneļa
+- **Kas bija nepareizi:** 5. posmā MI veidnē izmantoja `url_for('static', ...)`, kas izveido absolūtu adresi ar shēmu, ko redz lietotne. Aiz Cloudflare tuneļa lietotne saņem `http`, tāpēc HTTPS lapa pieprasītu `http://…/app.css`, un pārlūks to bloķētu kā jauktu saturu (lapa bez stila).
+- **Kā atklāta:** MI, gatavojot 8. posma izvietošanu, pārbaudīja, kā lietotne uzvedīsies aiz TLS starpniekservera. Lokālie testi to nevarēja pamanīt, jo tie strādā ar `http`.
+- **Pierādījums:** `app/templates/base.html` 7. rinda: `href="{{ url_for('static', path='css/app.css') }}"`; Starlette `url_for` atgriež pilnu URL no pieprasījuma shēmas.
+- **Labojums:** saite aizstāta ar relatīvu `/static/css/app.css`; uvicorn uzticas `X-Forwarded-*` galvenēm no lokālā porta.
+- **Pārbaude:** regresijas tests `test_stylesheet_link_is_relative`; galīgā pārbaude būs publicētajā HTTPS adresē (tālrunī).

@@ -32,8 +32,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 4 | Search and validation services | [done] `ff0c3c5` |
 | 5 | Dashboard and opportunity views | [done] `621d82b` |
 | 6 | Administrator authentication and validated editing | [done] `60ed663` |
-| 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [done] |
-| 8 | Docker packaging and persistence | [pending] |
+| 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [done] `ca22e03` |
+| 8 | Docker packaging and persistence | [done]: container build pending on Spark 2 |
 | 9 | RTU technical description and user guide | [pending] |
 
 ## Log
@@ -150,4 +150,14 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
   - `pytest -q` → 182 passed (incl. `test_site_api_and_tool_agree_before_and_after_web_edit`: dashboard, `/api/v1/deadlines` and the MCP tool over HTTP agree before and after editing a deadline through the authenticated web form).
   - Live end-to-end: uvicorn on 127.0.0.1:8010 with the seeded dev DB, `python -m scripts.mcp_smoke http://127.0.0.1:8010/mcp` (official MCP client over HTTP) → tools listed, 5 deadlines in 30 days, TRL 6 + solo: 5 (3 excluded as unknown), details found, ID 999999 → found=false, **OK**.
 - **Pending:** connecting from Claude as a custom connector (needs the public HTTPS URL) and the 5 T2 screenshots.
-- **Commit:** `feat: expose read-only REST API and MCP tools` (hash recorded in Stage 8).
+- **Commit:** `feat: expose read-only REST API and MCP tools` `ca22e03`.
+
+### 2026-12-21: Stage 8: packaging for persistent deployment [done; container checks pending]
+
+- **Scope:** `Dockerfile` (python:3.12-slim multi-arch, non-root uid 10001, healthcheck, only `/app/data` writable), `docker-compose.yml` (127.0.0.1 port binding, named volume `grantfinder-data`, read-only root FS, `no-new-privileges`, all capabilities dropped, `env_file: .env`), `.dockerignore` (no `.env`, data, Git, tests, docs or master prompt in the image), `scripts/start.py` (migrate → optional seed into an empty DB → one uvicorn process with trusted proxy headers), `scripts/backup_db.py` (sqlite3 online backup + integrity check), `docs/DEPLOYMENT.md` (Spark 2 steps, Cloudflare Tunnel, verification, backup/restore, update; no internal host details).
+- **Bug found and fixed (before deployment):** the stylesheet link used `url_for()`, which builds an absolute URL from the scheme the app sees. Behind the HTTPS tunnel that would be `http://…`, so browsers would block the CSS as mixed content. It is now a relative `/static/css/app.css`; regression test `test_stylesheet_link_is_relative`. Proxy headers (`X-Forwarded-Proto/For`) are also trusted from the loopback-only published port, so the login throttle sees real client addresses.
+- **Commands and results:**
+  - `pytest -q` → 188 passed.
+  - Production-mode restart check with real processes (`scripts/start.py`, temporary database, port 8012, generated test credentials, not stored): run 1 migrated and seeded 18 records; signed in through the form; created record 19; invalid submit → 400 with "This field cannot be empty." and "Relevance score must be between 1 and 10."; stopped. Run 2: "Database already contains data (5 programmes, 19 opportunities). Nothing was changed."; record 19 still shown; `mcp_smoke` OK; cookie flags `httponly; samesite=lax; secure`; HSTS and CSP present; `/docs` → 404.
+- **Pending (needs Docker on Spark 2):** `docker compose build` on arm64, `healthy` status, volume persistence across `down`/`up`, Compose reading the single-quoted hash, backup/restore test, ARM64 wheels for all dependencies (all are pure Python or publish manylinux aarch64 wheels, but not yet verified by an actual build).
+- **Commit:** `build: package application for persistent multi-architecture deployment` (hash recorded in Stage 9).
