@@ -21,7 +21,7 @@ Statusi: [done] izpildīts, [pending] gaida, [blocked] bloķēts.
 | V5 | `docs/TEHNISKAIS_APRAKSTS.md` | Uzrakstīts | Pārskatīt; papildināt ar izvietošanas faktiem | [done] melnraksts |
 | V6 | `docs/LIETOTAJA_PAMACIBA.md` | Uzrakstīts | Pārskatīt pēc savienotāja pievienošanas | [done] melnraksts |
 | V7 | `uzvednes.md`: uzvedņu žurnāls, ≥ 3 reālas MI kļūdas | 6 reālas kļūdas dokumentētas | Pārskatīt | [done] |
-| V8 | Prezentācija (6–12 slaidi) | Plāns `docs/PREZENTACIJA.md` | Izvēlēties formātu, izveidot | [pending] |
+| V8 | Prezentācija (6–12 slaidi) | Apraksts `docs/PREZENTACIJA.md` (10 slaidi + rezerves slaids: teksts, vizuālie elementi, runātāja piezīmes) | Ievietot reālos ekrānuzņēmumus, izveidot HTML/PDF/PPTX failu | [partial] |
 | V9 | `Kalnins_Karlis_noslegums.zip` | - | Izveidot tikai pēc gala pārbaudes | [pending] |
 | V10 | T1, T2, T3 tabulas | Melnraksts `docs/DARBA_LAPA_T1_T3.md` | T2 „Sakrīt” pēc reālas pārbaudes; parakstīt | [pending] |
 
