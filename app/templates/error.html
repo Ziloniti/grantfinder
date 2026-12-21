@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status_code }}{% endblock %}
+{% block content %}
+<div class="empty">
+  <h1>{{ status_code }}</h1>
+  <p>{{ message }}</p>
+  <p><a href="/opportunities">Go to the opportunity list</a> or <a href="/">the dashboard</a>.</p>
+</div>
+{% endblock %}

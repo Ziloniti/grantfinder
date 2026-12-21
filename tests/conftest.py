@@ -53,3 +53,34 @@ def seeded_session(db_session: Session) -> Session:
 
     assert seed_demo_data(db_session, REF_DATE).seeded
     return db_session
+
+
+@pytest.fixture
+def make_client(database_url: str, migrated_engine: Engine):
+    """Build a TestClient for an app bound to this test's database, with a fixed 'today'."""
+    from fastapi.testclient import TestClient
+
+    from app.config import Settings
+    from app.deps import get_today
+    from app.main import create_app
+
+    clients = []
+
+    def factory(seed: bool = True, **settings_overrides) -> TestClient:
+        if seed:
+            from app.demo_data import seed_demo_data
+
+            with sessionmaker(bind=migrated_engine)() as session:
+                seed_demo_data(session, REF_DATE)
+        settings = Settings(environment="test", database_url=database_url, **settings_overrides)
+        app = create_app(settings)
+        app.dependency_overrides[get_today] = lambda: REF_DATE
+        client = TestClient(app)
+        client.__enter__()
+        clients.append(client)
+        return client
+
+    yield factory
+    for client in clients:
+        client.__exit__(None, None, None)
+        client.app.state.engine.dispose()

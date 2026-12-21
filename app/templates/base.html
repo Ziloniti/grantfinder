@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GrantFinder{% endblock %} · GrantFinder</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">GrantFinder</a>
+      <nav aria-label="Main">
+        {% set path = request.url.path %}
+        <a href="/" {% if path == '/' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="/opportunities" {% if path.startswith('/opportunities') %}aria-current="page"{% endif %}>Opportunities</a>
+        <a href="/programmes" {% if path.startswith('/programmes') %}aria-current="page"{% endif %}>Programmes</a>
+      </nav>
+      <div class="account">
+        {% block account %}{% endblock %}
+      </div>
+    </div>
+  </header>
+  <div class="demo-banner" role="note">
+    <div class="container">Demo data: every programme and funding call shown here is <strong>fictional</strong>. Links point to example.com.</div>
+  </div>
+  <main id="main" class="container">
+    {% block flash %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container footer">
+    GrantFinder · funding opportunity tracker · read-only JSON API at <a href="/api/v1/summary">/api/v1</a>
+  </footer>
+</body>
+</html>

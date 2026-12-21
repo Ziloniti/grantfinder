@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, deadline_cell, funding_cell %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p class="muted">Figures computed from the database on {{ today | fmt_date }} (Europe/Riga).</p>
+</div>
+
+<section class="cards" aria-label="Key figures">
+  <a class="card" href="/opportunities?deadline_state=open">
+    <span class="card-value">{{ summary.open_calls }}</span>
+    <span class="card-label">Open calls</span>
+    <span class="card-note">fixed deadline today or later, or rolling</span>
+  </a>
+  <a class="card" href="/opportunities?deadline_within_days=30">
+    <span class="card-value">{{ summary.upcoming_30 }}</span>
+    <span class="card-label">Deadlines in 30 days</span>
+    <span class="card-note">fixed deadlines only</span>
+  </a>
+  <a class="card" href="/opportunities?status=discovered&amp;status=evaluating&amp;status=selected&amp;status=preparing&amp;deadline_state=open">
+    <span class="card-value">{{ summary.active_pipeline }}</span>
+    <span class="card-label">Active in pipeline</span>
+    <span class="card-note">discovered → preparing, not expired</span>
+  </a>
+  <a class="card" href="/opportunities?min_relevance=8&amp;sort=-relevance">
+    <span class="card-value">{{ summary.high_relevance_candidates }}</span>
+    <span class="card-label">High-relevance candidates</span>
+    <span class="card-note">relevance ≥ 8, active, not expired</span>
+  </a>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Upcoming deadlines <span class="muted">(next 30 days)</span></h2>
+    {% if upcoming %}
+    <ul class="deadline-list">
+      {% for opp in upcoming %}
+      <li>
+        <div>
+          <a href="/opportunities/{{ opp.id }}">{{ opp.title }}</a>
+          <div class="sub">{{ opp.programme.name }}</div>
+        </div>
+        <div class="right">
+          {{ deadline_cell(opp, today) }}
+          {{ status_badge(opp.status) }}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No fixed deadlines in the next 30 days.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Application pipeline</h2>
+    <table class="pipeline">
+      <caption class="visually-hidden">Number of opportunities per pipeline status</caption>
+      <tbody>
+      {% for s in statuses %}
+        {% set n = summary.by_status[s.value] %}
+        <tr>
+          <th scope="row"><a href="/opportunities?status={{ s.value }}">{{ status_badge(s) }}</a></th>
+          <td class="bar-cell">
+            <progress value="{{ n }}" max="{{ summary.total or 1 }}" aria-label="{{ s | label }}: {{ n }} of {{ summary.total }}">{{ n }}</progress>
+          </td>
+          <td class="num">{{ n }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted small">
+      Total {{ summary.total }} ·
+      <a href="/opportunities?deadline_state=expired">{{ summary.expired_calls }} expired</a> ·
+      <a href="/opportunities?deadline_state=unknown">{{ summary.unknown_deadline }} with unknown deadline</a>
+    </p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Programmes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Programmes</h1>
+  {% block head_actions %}{% endblock %}
+</div>
+{% if programmes %}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th scope="col">Programme</th>
+      <th scope="col">Organisation</th>
+      <th scope="col">Website</th>
+      <th scope="col" class="num">Opportunities</th>
+      {% block extra_head %}{% endblock %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for p, count in programmes %}
+    <tr>
+      <td data-label="Programme"><strong>{{ p.name }}</strong><div class="sub">{{ p.description }}</div></td>
+      <td data-label="Organisation">{{ p.organisation }}</td>
+      <td data-label="Website" class="url">
+        {% set link = p.website_url | safe_url %}
+        {% if link %}<a href="{{ link }}" rel="noopener noreferrer" target="_blank">{{ p.website_url }}</a>{% else %}<span class="muted">Unknown</span>{% endif %}
+      </td>
+      <td data-label="Opportunities" class="num"><a href="/opportunities?programme_id={{ p.id }}">{{ count }}</a></td>
+      {% block extra_cell scoped %}{% endblock %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No programmes yet.</p>
+{% endif %}
+{% endblock %}

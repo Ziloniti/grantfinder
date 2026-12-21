@@ -5,4 +5,5 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 SQLAlchemy==2.1.10
 alembic==1.20.1
+Jinja2==3.1.6
 tzdata==2026.6  # IANA time zones (Europe/Riga) on Windows / slim images

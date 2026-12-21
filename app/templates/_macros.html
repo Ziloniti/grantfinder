@@ -1,0 +1,20 @@
+{% macro status_badge(status) -%}
+<span class="badge status-{{ status.value }}">{{ status | label }}</span>
+{%- endmacro %}
+
+{% macro deadline_cell(opp, today) -%}
+{% set state = deadline_state(opp, today) %}
+<span class="deadline deadline-{{ state }}">
+  {% if opp.deadline %}<span class="date">{{ opp.deadline | fmt_date }}</span>{% endif %}
+  <span class="rel">{{ deadline_text(opp, today) }}</span>
+</span>
+{%- endmacro %}
+
+{% macro funding_cell(opp) -%}
+{% if opp.funding_max_eur is none %}
+<span class="muted">Unknown</span>
+{% else %}
+<span class="amount">{{ opp.funding_max_eur | eur }}</span>
+<span class="sub">{{ funding_basis_text[opp.funding_basis.value] }}</span>
+{% endif %}
+{%- endmacro %}

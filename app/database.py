@@ -4,7 +4,6 @@ SQLite does not enforce foreign keys unless `PRAGMA foreign_keys=ON` is issued o
 every new connection; `make_engine` installs a listener that does this.
 """
 
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -12,8 +11,6 @@ from sqlalchemy import DateTime, MetaData, create_engine, event
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
-
-from app.config import get_settings
 
 # Deterministic constraint names, needed for Alembic batch migrations on SQLite.
 NAMING_CONVENTION = {
@@ -72,25 +69,5 @@ def make_engine(database_url: str) -> Engine:
     return engine
 
 
-_engine: Engine | None = None
-_session_factory: sessionmaker[Session] | None = None
-
-
-def get_engine() -> Engine:
-    global _engine
-    if _engine is None:
-        _engine = make_engine(get_settings().database_url)
-    return _engine
-
-
-def get_session_factory() -> sessionmaker[Session]:
-    global _session_factory
-    if _session_factory is None:
-        _session_factory = sessionmaker(bind=get_engine(), expire_on_commit=False)
-    return _session_factory
-
-
-def get_db() -> Iterator[Session]:
-    """FastAPI dependency: one session per request."""
-    with get_session_factory()() as session:
-        yield session
+def make_session_factory(engine: Engine) -> sessionmaker[Session]:
+    return sessionmaker(bind=engine, expire_on_commit=False)

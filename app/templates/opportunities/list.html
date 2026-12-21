@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, deadline_cell, funding_cell %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Opportunities</h1>
+  {% block head_actions %}{% endblock %}
+</div>
+
+<form class="filters" method="get" action="/opportunities" aria-label="Search and filter">
+  <div class="field field-wide">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ selected.q or '' }}" placeholder="Title, description or programme" maxlength="200">
+  </div>
+  <div class="field">
+    <label for="programme_id">Programme</label>
+    <select id="programme_id" name="programme_id">
+      <option value="">All programmes</option>
+      {% for p in programmes %}
+      <option value="{{ p.id }}" {% if selected.programme_id == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Any status</option>
+      {% for s in statuses %}
+      <option value="{{ s.value }}" {% if selected.status and s.value in selected.status %}selected{% endif %}>{{ s | label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="deadline_state">Deadline</label>
+    <select id="deadline_state" name="deadline_state">
+      <option value="">Any (incl. expired)</option>
+      {% for v in ['open', 'upcoming', 'expired', 'rolling', 'unknown'] %}
+      <option value="{{ v }}" {% if selected.deadline_state == v %}selected{% endif %}>{{ v | label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="deadline_within_days">Closes within (days)</label>
+    <input id="deadline_within_days" name="deadline_within_days" type="number" min="0" max="365" value="{{ selected.deadline_within_days or '' }}">
+  </div>
+  <div class="field">
+    <label for="min_funding_eur">Min. funding (€)</label>
+    <input id="min_funding_eur" name="min_funding_eur" type="number" min="0" step="1000" value="{{ selected.min_funding_eur or '' }}">
+  </div>
+  <div class="field">
+    <label for="funding_basis">Funding basis</label>
+    <select id="funding_basis" name="funding_basis">
+      <option value="">Any</option>
+      {% for v in funding_bases %}
+      <option value="{{ v.value }}" {% if selected.funding_basis == v.value %}selected{% endif %}>{{ v | label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="trl">TRL fits</label>
+    <select id="trl" name="trl">
+      <option value="">Any</option>
+      {% for n in range(1, 10) %}
+      <option value="{{ n }}" {% if selected.trl == n|string %}selected{% endif %}>TRL {{ n }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="consortium_requirement">Applicants</label>
+    <select id="consortium_requirement" name="consortium_requirement">
+      <option value="">Any</option>
+      {% for v in consortium_options %}
+      <option value="{{ v.value }}" {% if selected.consortium_requirement == v.value %}selected{% endif %}>{{ v | label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="min_relevance">Min. relevance</label>
+    <select id="min_relevance" name="min_relevance">
+      <option value="">Any</option>
+      {% for n in range(1, 11) %}
+      <option value="{{ n }}" {% if selected.min_relevance == n|string %}selected{% endif %}>{{ n }}+</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      {% for value, text in sort_options %}
+      <option value="{{ value }}" {% if params.sort == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a class="btn" href="/opportunities">Reset filters</a>
+  </div>
+</form>
+
+{% if filter_errors %}
+<div class="alert alert-error" role="alert">
+  Some filters were ignored:
+  <ul>{% for field, msg in filter_errors.items() %}<li><strong>{{ field }}</strong>: {{ msg }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<p class="result-count" aria-live="polite">
+  {{ result.total }} opportunit{{ 'y' if result.total == 1 else 'ies' }}{% if has_filters %} match the filters{% endif %}.
+</p>
+{% for note in result.notes %}<p class="note">{{ note }}</p>{% endfor %}
+
+{% if result.items %}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th scope="col">Opportunity</th>
+      <th scope="col">Deadline</th>
+      <th scope="col">Max funding</th>
+      <th scope="col">TRL</th>
+      <th scope="col">Applicants</th>
+      <th scope="col">Status</th>
+      <th scope="col" class="num">Relevance</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for opp in result.items %}
+    <tr>
+      <td data-label="Opportunity"><a class="title-link" href="/opportunities/{{ opp.id }}">{{ opp.title }}</a><div class="sub">{{ opp.programme.name }}</div></td>
+      <td data-label="Deadline">{{ deadline_cell(opp, today) }}</td>
+      <td data-label="Max funding">{{ funding_cell(opp) }}</td>
+      <td data-label="TRL">{{ trl_text(opp) }}</td>
+      <td data-label="Applicants">{{ opp.consortium_requirement | label }}</td>
+      <td data-label="Status">{{ status_badge(opp.status) }}</td>
+      <td data-label="Relevance" class="num">{{ opp.relevance_score if opp.relevance_score is not none else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if result.pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+  {% if result.page > 1 %}<a class="btn" href="/opportunities?{{ base_query }}{{ '&' if base_query }}page={{ result.page - 1 }}">← Previous</a>{% endif %}
+  <span>Page {{ result.page }} of {{ result.pages }}</span>
+  {% if result.page < result.pages %}<a class="btn" href="/opportunities?{{ base_query }}{{ '&' if base_query }}page={{ result.page + 1 }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+  <p><strong>No opportunities match these filters.</strong></p>
+  <p><a href="/opportunities">Reset filters</a> to see all stored opportunities.</p>
+</div>
+{% endif %}
+{% endblock %}

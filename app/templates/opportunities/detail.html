@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, deadline_cell %}
+{% block title %}{{ opp.title }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/opportunities">← All opportunities</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ opp.title }}</h1>
+    <p class="muted">{{ opp.programme.name }} · {{ opp.programme.organisation }}</p>
+  </div>
+  <div class="head-actions">
+    {{ status_badge(opp.status) }}
+    {% block detail_actions %}{% endblock %}
+  </div>
+</div>
+
+<div class="grid-2 detail">
+  <section class="panel">
+    <h2>Call facts</h2>
+    <dl class="facts">
+      <dt>Deadline</dt>
+      <dd>{{ deadline_cell(opp, today) }} <span class="sub">({{ opp.deadline_type | label }})</span></dd>
+
+      <dt>Maximum funding</dt>
+      <dd>
+        {% if opp.funding_max_eur is none %}Unknown{% else %}{{ opp.funding_max_eur | eur }}{% endif %}
+        <div class="sub">Basis: {{ funding_basis_text[opp.funding_basis.value] }}</div>
+      </dd>
+
+      <dt>Funding rate</dt>
+      <dd>{% if opp.funding_rate_pct is none %}Unknown{% else %}{{ opp.funding_rate_pct }}% of eligible costs{% endif %}</dd>
+
+      <dt>Technology readiness</dt>
+      <dd>{{ trl_text(opp) }}</dd>
+
+      <dt>Applicants</dt>
+      <dd>{{ opp.consortium_requirement | label }}</dd>
+
+      <dt>Source</dt>
+      <dd class="url">
+        {% set link = opp.source_url | safe_url %}
+        {% if link %}<a href="{{ link }}" rel="noopener noreferrer" target="_blank">{{ opp.source_url }}</a>{% else %}{{ opp.source_url }}{% endif %}
+      </dd>
+    </dl>
+    <p class="note">Stored facts are for tracking only. Always confirm eligibility in the official call text.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Our assessment</h2>
+    <dl class="facts">
+      <dt>Pipeline status</dt>
+      <dd>{{ status_badge(opp.status) }}</dd>
+
+      <dt>Relevance score</dt>
+      <dd>{% if opp.relevance_score is none %}Not scored{% else %}{{ opp.relevance_score }} / 10{% endif %}</dd>
+
+      <dt>Next action</dt>
+      <dd>{{ opp.next_action or '—' }}</dd>
+
+      <dt>Last verified</dt>
+      <dd>{% if opp.last_verified_at %}{{ opp.last_verified_at | fmt_date }}{% else %}<span class="warn">Not verified</span>{% endif %}</dd>
+
+      <dt>Record updated</dt>
+      <dd>{{ opp.updated_at.strftime('%d %b %Y %H:%M') }} UTC</dd>
+    </dl>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Description</h2>
+  <p class="prewrap">{{ opp.description or 'No description.' }}</p>
+</section>
+{% endblock %}

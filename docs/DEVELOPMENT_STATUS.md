@@ -29,8 +29,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 1 | Repository initialisation, config, health endpoint, smoke test | [done] `517cf1e` |
 | 2 | Relational schema and Alembic migrations | [done] `ed95964` |
 | 3 | Idempotent synthetic demo dataset | [done] `a14de92` |
-| 4 | Search and validation services | [done] |
-| 5 | Dashboard and opportunity views | [pending] |
+| 4 | Search and validation services | [done] `ff0c3c5` |
+| 5 | Dashboard and opportunity views | [done] |
 | 6 | Administrator authentication and validated editing | [pending] |
 | 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [pending] |
 | 8 | Docker packaging and persistence | [pending] |
@@ -106,4 +106,14 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
   - Summary: counts only (open, expired, unknown deadline, upcoming 30 days, active pipeline, high relevance ≥ 8, per status). No funding totals, because amounts with different bases or unknown values cannot be added up meaningfully.
   - Invalid input raises `InputValidationError({field: message})` and nothing is saved. Error messages exist for blank title, http(s) URL (rejects `javascript:` and missing scheme), negative or non-integer funding, rate 0–100, score 1–10, TRL 1–9, TRL min ≤ max, fixed deadline ⇔ date, date format, enum values and an existing programme. Programme names are unique case-insensitively.
 - **Commands and results:** `pytest -q` → 101 passed.
-- **Commit:** `feat: implement opportunity search and validation services` (hash recorded in Stage 5).
+- **Commit:** `feat: implement opportunity search and validation services` `ff0c3c5`.
+
+### 2026-12-21: Stage 5: dashboard and opportunity views [done]
+
+- **Scope:** read-only HTML views with Jinja2 and local CSS (no CDN, no JavaScript): dashboard `/`, list `/opportunities` (search, 10 filters, sort, reset, empty state, filter state kept, pagination), detail `/opportunities/{id}`, programmes `/programmes`, friendly 404. Mobile layout turns tables into labelled cards. A fictional-data banner appears on every page.
+- **Refactor:** the app factory creates its own engine and session factory (`app.state`); `app/deps.py` provides `get_db` and `get_today`. Tests override `get_today` with 2026-12-21 and point each app at a temporary database.
+- **Files:** `app/main.py`, `app/deps.py`, `app/templating.py`, `app/routes/web.py`, `app/templates/**`, `app/static/css/app.css`, `app/database.py`, `tests/test_web.py`, `tests/conftest.py` (`make_client`), `requirements.txt` (+Jinja2).
+- **Design notes:** dashboard cards link to the matching filtered list; expired deadlines are struck through with "closed N days ago"; funding is always shown with its basis; unknown values are written out ("Unknown", "Not verified", "Not scored"); source links are rendered only for http(s) URLs with `rel="noopener noreferrer"`; invalid filter values are ignored with a visible message. The pipeline bars use `<progress>` (no inline styles, compatible with a strict CSP).
+- **Commands and results:** `pytest -q` → 115 passed. Live check with uvicorn on port 8010 against the seeded `data/grantfinder.db`: `/`, `/opportunities`, `/opportunities/1`, `/programmes`, `/static/css/app.css`, `/healthz` → 200; `/opportunities/999` → 404; TRL 6 + solo filter → "5 opportunities match" plus the unknown-TRL note.
+- **Pending (manual):** visual check in a desktop and a mobile browser (owner). No browser automation is available in this environment.
+- **Commit:** `feat: build responsive GrantFinder dashboard and opportunity views` (hash recorded in Stage 6).
