@@ -4,6 +4,7 @@ and consistency of AI tool results with the website and REST API before and afte
 import asyncio
 import json
 import re
+import secrets
 
 import pytest
 from mcp import Client
@@ -15,6 +16,7 @@ from tests.conftest import REF_DATE
 
 MCP_HEADERS = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
 PROTOCOL = "2025-06-18"
+ADMIN_PASSWORD = secrets.token_urlsafe(24)  # random per test run
 
 
 def call(server, name: str, arguments: dict | None = None):
@@ -115,8 +117,8 @@ def tool_call_http(client, name: str, arguments: dict) -> dict:
 
 @pytest.fixture
 def app_client(make_client):
-    return make_client(mcp_allowed_hosts="testserver", admin_password_hash=hash_password("pw for tests 1"),
-                       session_secret="s" * 48)
+    return make_client(mcp_allowed_hosts="testserver", admin_password_hash=hash_password(ADMIN_PASSWORD),
+                       session_secret=secrets.token_urlsafe(48))
 
 
 def test_mcp_http_initialize_list_and_call(app_client):
@@ -160,7 +162,7 @@ def test_site_api_and_tool_agree_before_and_after_web_edit(app_client):
 
     # Sign in and move the Researcher Mobility deadline (day +31) to day +12 through the real web form.
     token = lambda html: re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)  # noqa: E731
-    app_client.post("/login", data={"username": "admin", "password": "pw for tests 1",
+    app_client.post("/login", data={"username": "admin", "password": ADMIN_PASSWORD,
                                     "csrf_token": token(app_client.get("/login").text), "next": "/"})
     opp_id = app_client.get("/api/v1/opportunities", params={"q": "Researcher Mobility"}).json()["items"][0]["id"]
     detail = app_client.get(f"/api/v1/opportunities/{opp_id}").json()

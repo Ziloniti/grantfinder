@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi.testclient import TestClient
 
 from app.auth import hash_password
@@ -16,7 +18,8 @@ def test_healthz_returns_ok(tmp_path):
 def test_api_docs_disabled_in_production(tmp_path):
     # Production requires real secrets (see test_auth); test-only values are used here.
     settings = Settings(environment="production", database_url=f"sqlite:///{(tmp_path / 'h.db').as_posix()}",
-                        session_secret="s" * 48, admin_password_hash=hash_password("test password 123"))
+                        session_secret=secrets.token_urlsafe(48),
+                        admin_password_hash=hash_password(secrets.token_urlsafe(24)))
     client = TestClient(create_app(settings))
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404

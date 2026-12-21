@@ -1,6 +1,7 @@
 """Administrator login, authorization on every write route, CSRF, throttling and config safety."""
 
 import re
+import secrets
 
 import pytest
 from sqlalchemy import func, select
@@ -11,9 +12,9 @@ from app.config import ConfigurationError, Settings
 from app.main import create_app
 from app.models import Opportunity, Programme
 
-PASSWORD = "correct horse battery staple"
+PASSWORD = secrets.token_urlsafe(24)  # random per test run; no fixed credential in the repository
 PASSWORD_HASH = hash_password(PASSWORD)
-SECRET = "x" * 48
+SECRET = secrets.token_urlsafe(48)
 
 
 @pytest.fixture
