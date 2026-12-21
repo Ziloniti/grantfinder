@@ -1,7 +1,7 @@
 # GrantFinder: prezentācijas apraksts (V8)
 
 **Prasība (V8):** 6–12 slaidi: problēma, uzbūve, dati, MCP rīki, drošība, secinājumi. Formāts: HTML, PDF vai PowerPoint.
-**Šis apraksts:** 10 slaidi. Katram slaidam ir dots virsraksts, teksts uz slaida, vizuālais elements un runātāja piezīmes. Visi skaitļi ir no reālās realizācijas un testiem. Vietas, kur jāievieto pēc publicēšanas iegūts rezultāts, ir atzīmētas ar **[pēc izvietošanas]**.
+**Šis apraksts:** 10 slaidi. Katram slaidam ir dots virsraksts, teksts uz slaida, vizuālais elements un runātāja piezīmes. Visi skaitļi ir no reālās realizācijas un testiem. Gatavā prezentācija: `docs/prezentacija.pptx`.
 
 **Laiks:** demonstrācijai paredzētas 15 minūtes katram. Ieteikums: slaidi 1–7 ap 5 minūtēm, tiešraides demonstrācija (8. slaids) ap 7 minūtēm, 9.–10. slaids ap 2 minūtēm. Rezerves slaids R1 ir jautājumiem.
 
@@ -16,7 +16,7 @@
 - Kārlis Kalniņš · Mākslīgā intelekta pamati · noslēguma darbs · 21.12.2026
 - Lapa: `https://grantfinder.blackprint.uk` · MCP: `https://grantfinder.blackprint.uk/mcp` · GitHub: `github.com/Ziloniti/grantfinder`
 
-**Vizuāli:** paneļa (Dashboard) ekrānuzņēmums fonā vai labajā pusē **[pēc izvietošanas]**.
+**Vizuāli:** paneļa (Dashboard) ekrānuzņēmums fonā vai labajā pusē.
 
 **Runātāja piezīmes:** „Viena datubāze, divi lietotāji: cilvēks lapā un Claude caur MCP. Abi redz vienus un tos pašus datus.”
 
@@ -75,7 +75,7 @@
 - Validācija divos slāņos: Pydantic (saprotami paziņojumi) + datubāzes `CHECK`
 - Piemēri: TRL min ≤ max; fiksētam termiņam vajag datumu; saitei jābūt http(s); intensitāte 0–100 %
 
-**Vizuāli:** ER diagramma (`TEHNISKAIS_APRAKSTS.md` §3) un ekrānuzņēmums ar formas kļūdas paziņojumu **[pēc izvietošanas]**.
+**Vizuāli:** ER diagramma (`TEHNISKAIS_APRAKSTS.md` §3) un ekrānuzņēmums ar formas kļūdas paziņojumu.
 
 **Runātāja piezīmes:**
 - *Ja izdzēš programmu, uz kuru atsaucas konkursi?* Datubāze to neļauj (RESTRICT, `PRAGMA foreign_keys=ON`). Lietotnē programmu dzēšanas nav vispār.
@@ -98,7 +98,7 @@
 - Visi rīki ir **tikai lasīšanai** (`readOnlyHint: true`), bez SQL no ārpuses
 - Ja nekas nav atrasts, rīks to pasaka skaidri (O4)
 
-**Vizuāli:** tabula + neliels ekrānuzņēmums ar Claude rīka izsaukumu **[pēc izvietošanas]**.
+**Vizuāli:** tabula + neliels ekrānuzņēmums ar Claude rīka izsaukumu.
 
 **Runātāja piezīmes:**
 - *Kā Claude izvēlas rīku?* Pēc rīka nosaukuma un apraksta, kas sākas ar „Use this when…”, un pēc parametru aprakstiem.
@@ -164,13 +164,13 @@
 - Darbs veikts 9 posmos ar commit katram posmam (GitHub vēsture; ≥ 8 commit, O6)
 - **192 automātiskie testi**: shēma, validācija, servisi, lapa, pieteikšanās, API, MCP, izvietošana, noslēpumu pārbaude
 - Kodu rakstīja MI aģents; es izvēlējos risinājumu, pārbaudīju rezultātus un apstiprināju katru posmu
-- MI kļūdas, kas pamanītas un izlabotas (6 ierakstītas `uzvednes.md`), piem.:
+- MI kļūdas, kas pamanītas un izlabotas (7 ierakstītas `uzvednes.md`), piem.:
   - absolūta CSS saite būtu salauzusi stilu aiz HTTPS tuneļa
   - lauku savstarpējās pārbaudes rādīja kļūdas „pa vienai”
   - automātiskā migrācija atsaucās uz neimportētu tipu
 - Ierobežojumi un nākotne: dati jāievada ar roku. Iespējama automātiska datu vākšana ar cilvēka pārbaudi un paziņojumi par termiņiem
 
-**Runātāja piezīmes:** kļūdas pamanīju ar testiem, pārskatot migrāciju un pārbaudot, kā lietotne uzvedīsies aiz HTTPS starpniekservera. Precīzs apraksts (kas bija nepareizi, pierādījums, labojums, pārbaude) ir `uzvednes.md`.
+**Runātāja piezīmes:** kļūdas atklājās testos, pārskatot migrāciju, pārbaudot uzvedību aiz HTTPS starpniekservera un reālā lietošanā. Precīzs apraksts (kas bija nepareizi, pierādījums, labojums, pārbaude) ir `uzvednes.md`.
 
 ---
 
@@ -192,7 +192,7 @@ Izmanto, ja jautā. Atbildes balstās uz `TEHNISKAIS_APRAKSTS.md`.
 
 ## Pirms iesniegšanas
 
-- [ ] Ievietoti reāli ekrānuzņēmumi visās **[pēc izvietošanas]** vietās
+- [x] Ievietoti reāli ekrānuzņēmumi
 - [ ] Skaitļi pārbaudīti pret gala versiju (testu skaits: `pytest -q`; commit skaits: `git log --oneline | wc -l`)
 - [ ] Slaidos nav paroļu, jaucējvērtību, sīkdatņu, iekšējo IP adrešu vai `.env` satura
-- [ ] Gala fails (HTML, PDF vai PPTX) ir saglabāts repozitorijā, piem., `docs/prezentacija.pdf`, un ierakstīts T3 V8 rindā
+- [x] Gala fails: `docs/prezentacija.pptx` un `docs/prezentacija.pdf` (ierakstīts T3 V8 rindā)

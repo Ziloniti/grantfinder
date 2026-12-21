@@ -33,7 +33,7 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 5 | Dashboard and opportunity views | [done] `621d82b` |
 | 6 | Administrator authentication and validated editing | [done] `60ed663` |
 | 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [done] `ca22e03` |
-| 8 | Docker packaging and persistence | [done] `e3eef1d`: container build pending on Spark 2 |
+| 8 | Docker packaging and persistence | [done] `e3eef1d`; container verified on ARM64 at deployment |
 | 9 | RTU technical description and user guide | [done] |
 
 ## Log
@@ -181,10 +181,26 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
 - **Commands and results:** `python -m scripts.check_no_secrets` → `Checked 83 files: OK`; `pytest -q` → 192 passed (4 new tests).
 - **Note:** the master prompt originally said not to install Claude Code on the servers; the handoff prompt is written for Claude chat (owner runs commands and pastes redacted output). Whether to run a local Claude agent on the server is the owner's decision.
 
+### 2026-12-21: Deployment and MCP verification [done]
+
+- **Host:** a DGX Spark (ARM64). The planned second Spark had no working DNS at that moment, so the owner chose the first one; migration is possible later without changing the public URL.
+- **Commands and results:**
+  - `docker compose build` on `aarch64` → image built; first ARM64 build.
+  - `docker compose up -d` → `healthy`; `Running upgrade -> 0001`; `Seeded 5 fictional programmes and 18 fictional opportunities (reference date 2026-12-21)`; `/healthz` → `{"status":"ok"}`; `/api/v1/summary` → total 18.
+  - The hash read inside the container starts with `$argon2id$` (Compose does not interpolate the single-quoted value).
+  - `scripts.mcp_smoke http://127.0.0.1:8000/mcp` → OK (5 deadlines in 30 days).
+  - Persistence: record 19 added through the form; total 19 before, after `docker compose restart`, and after `docker compose down` + `up -d`.
+  - `scripts.backup_db` → backup written.
+  - Separate Cloudflare Tunnel in its own container: 4 registered connections; the host's existing tunnel service was not changed.
+  - Public URL: `/healthz` → ok; `/static/css/app.css` → 200; `scripts.mcp_smoke https://grantfinder.blackprint.uk/mcp` → OK. Owner confirmed the page on a phone.
+  - Claude custom connector connected without sign-in; no Host/Origin change was needed.
+  - T2 questions: 5 of 5 answers match the site; question 4 changed from 5 to 6 calls after the deadline was edited on the page. See `docs/DARBA_LAPA_T1_T3.md` and `docs/ekranuznemumi/`.
+  - Presentation (V8): `docs/prezentacija.pptx` and `.pdf`.
+- **Not tested:** restore from a backup.
+
 ## Remaining (owner actions, in order)
 
-1. Deploy on Spark 2 following `docs/DEPLOYMENT.md` (with `docs/CLAUDE_DEPLOYMENT_PROMPT.md` pasted into a Claude chat) (create `.env` with the hash/secret there; `GRANTFINDER_SEED_DEMO_DATA=true`; add `grantfinder.blackprint.uk` to `GRANTFINDER_MCP_ALLOWED_HOSTS`). Verify `healthy`, `/healthz`, `mcp_smoke`, restart persistence.
-2. Cloudflare Tunnel route `grantfinder.blackprint.uk` → `http://127.0.0.1:8000` (owner authorisation required). Verify on a phone.
-3. Add the custom connector in Claude; run T2 questions 1–5; save `docs/ekranuznemumi/1.png`–`5.png`; fill in T2 "Sakrīt".
-4. Visual desktop and mobile check of the site.
-5. Presentation file (V8), final commit and push, ZIP `Kalnins_Karlis_noslegums.zip` from the final GitHub revision (build with `git archive`, verify with `python -m scripts.check_no_secrets --zip`; no `.env`, databases or backups), signed work sheet (T1–T3).
+1. Official work sheet (T1–T3): copy the results and sign (V10).
+2. Final commit and push; ZIP `Kalnins_Karlis_noslegums.zip` from that commit (`git archive`, then `scripts.check_no_secrets --zip`).
+3. Send the lecturer the test login personally.
+4. After grading: make the repository private; remove the Cloudflare route if the demo is no longer needed.

@@ -2,7 +2,7 @@
 
 Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurnāls. Noslēpumi tiek rediģēti. Tiek reģistrētas tikai reālas MI kļūdas.
 
-**Reālo MI kļūdu skaits:** 6 (nepieciešamas ≥ 3). Žurnāls tiek turpināts.
+**Reālo MI kļūdu skaits:** 7 (nepieciešamas ≥ 3). Žurnāls tiek turpināts.
 
 ---
 
@@ -142,3 +142,31 @@ Piezīme: tajā pašā testā bija arī testa kļūda. Vērtība `"not a url"` s
 - Izveidoja pārbaudes skriptu `scripts/check_no_secrets.py`, kas aptur publicēšanu, ja Git failos vai ZIP arhīvā ir `.env`, datubāzes, rezerves kopijas, atslēgas, paroļu jaucējvērtības vai citi noslēpumi; papildināja `.gitignore`; pievienoja 4 testus.
 - Pirmajā versijā noteikums „paroles jaucējvērtība” kļūdaini atzīmēja testu, kas tikai pārbauda jaucējvērtības *prefiksu* (`$argon2id$`). Kļūda pamanīta pašas pārbaudes palaišanā, pirms commit. Noteikums tika sašaurināts, lai tas prasītu īstu jaucējvērtības struktūru. Tests tagad pārbauda, ka katrs aizliegtais fails tiek atzīmēts. Rezultāts: `Checked 83 files: OK`, 192 testi izpildīti.
 
+---
+
+## 2026-12-21: Izvietošana uz servera, Cloudflare Tunnel un Claude savienotājs
+
+Darbs notika Claude čatā (Claude Opus 5.5): MI deva komandas pa soļiem, īpašnieks tās izpildīja uz servera un ielīmēja izvadi.
+
+**Uzvednes (saīsinātas, tulkotas):**
+> Palīdzi izvietot manu RTU darbu uz Spark 2 un pieslēgt caur Cloudflare. Izlasi visas VS Code Claude sagatavotās instrukcijas.
+
+> Lai būtu vienkāršāk, liekam uz pirmā Spark un pēc aizstāvēšanas veicam migrāciju.
+
+> Jā, pieslēdz un izveido tuneli uz Cloudflare.
+
+**MI darbības un rezultāti:**
+- Otrajā Spark nedarbojās DNS (`Could not resolve host: github.com`), tāpēc īpašnieks izvēlējās pirmo Spark.
+- MI pielāgoja paroles un tuneļa žetona soļus tā, lai noslēpumi netiktu parādīti terminālī un nenonāktu čatā: tie tiek ierakstīti tieši failos ar `chmod 600`.
+- Pirmā būve uz ARM64 izdevās; konteiners `healthy`; 5 + 18 ieraksti; `mcp_smoke` → OK lokāli un caur publisko adresi.
+- O2 uz servera: 19 ieraksti pirms un pēc `restart`, kā arī pēc `down` + `up -d`.
+- Tunelis darbojas atsevišķā konteinerā; servera esošais tunelis netika mainīts.
+- T2: 5 no 5 Claude atbildēm sakrīt ar lapu (`docs/ekranuznemumi/`).
+- Pirmajā 4. jautājuma mēģinājumā Claude atbildēja „5”, nevis gaidītie „6”. MI pārbaudīja ierakstu ar MCP rīku un konstatēja, ka lapā saglabāts 01.02.2027, nevis 02.01.2027: pārlūka datuma lauks izmantoja secību mēnesis/diena/gads. Claude atbilde saglabātajiem datiem bija pareiza. Pēc datuma labošanas atbilde bija „6”. Lietotāja pamācībai pievienota piezīme par datuma secību.
+
+### MI kļūda #7: norādīts slēdzis, kura lietotnē vairs nav
+- **Kas bija nepareizi:** pirms T2 ekrānuzņēmumiem MI lika sarunā izslēgt tīmekļa meklēšanu, lai gan lietotāja Claude versijā šāda slēdža nav.
+- **Kā atklāta:** īpašnieks atvēra izvēlni, slēdzi neatrada un jautāja, kā to izslēgt.
+- **Pierādījums:** izvēlnes ekrānuzņēmums bez „Web search”; Claude palīdzības lapa: apvienotajā Claude versijā tīmekļa meklēšanas slēdža nav.
+- **Labojums:** MI atzina kļūdu un mainīja procedūru: ieslēgts tikai GrantFinder savienotājs, izslēgta atmiņa, un katrā ekrānuzņēmumā jābūt redzamam GrantFinder izsaukumam.
+- **Pārbaude:** visos piecos ekrānuzņēmumos redzams GrantFinder izsaukums, un neviena atbilde nebalstās uz tīmekļa meklēšanu.

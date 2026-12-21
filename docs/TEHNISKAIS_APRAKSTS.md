@@ -1,7 +1,7 @@
 # GrantFinder: tehniskais apraksts
 
 Kurss: Mākslīgā intelekta pamati (MI programmatūras izstrādē). Autors: Kārlis Kalniņš.
-Repozitorijs: <https://github.com/Ziloniti/grantfinder>. Publiskā adrese (plānota): <https://grantfinder.blackprint.uk>, MCP: `https://grantfinder.blackprint.uk/mcp`.
+Repozitorijs: <https://github.com/Ziloniti/grantfinder>. Publiskā adrese: <https://grantfinder.blackprint.uk>, MCP: `https://grantfinder.blackprint.uk/mcp`.
 
 ## 1. Mērķis
 
@@ -201,7 +201,7 @@ python3.12 -m venv .venv
 
 ## 8. Izvietošana
 
-Docker Compose uz Linux ARM64 servera (DGX Spark 2) un Cloudflare Tunnel uz `grantfinder.blackprint.uk`. Soli pa solim: [DEPLOYMENT.md](DEPLOYMENT.md).
+Docker Compose uz Linux ARM64 servera (DGX Spark) un atsevišķs Cloudflare Tunnel uz `grantfinder.blackprint.uk`. Soli pa solim: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 - Konteinera startā: `alembic upgrade head` → demo dati (tikai tukšā DB, ja `GRANTFINDER_SEED_DEMO_DATA=true`) → viens uvicorn process.
 - Dati ir nosauktā sējumā `grantfinder-data`, kas saglabājas pēc pārstartēšanas, `docker compose down` un pārbūves. **Nekad nelietot `docker compose down -v`.**
@@ -209,7 +209,7 @@ Docker Compose uz Linux ARM64 servera (DGX Spark 2) un Cloudflare Tunnel uz `gra
 
 ## 9. Testēšana
 
-Automātiskie testi (`pytest`, katram testam sava pagaidu datubāze, izveidota ar īstajām migrācijām; fiksēts datums 2026-12-21): **188 testi** (stāvoklis 9. posmā).
+Automātiskie testi (`pytest`, katram testam sava pagaidu datubāze, izveidota ar īstajām migrācijām; fiksēts datums 2026-12-21): **192 testi**.
 
 | Joma | Piemēri |
 |---|---|
@@ -224,7 +224,21 @@ Automātiskie testi (`pytest`, katram testam sava pagaidu datubāze, izveidota a
 
 Manuāli pārbaudīts ar reāliem procesiem: oficiālais MCP klients pret palaistu serveri (`scripts/mcp_smoke.py`) → OK. Ražošanas režīmā ieraksts pievienots formā, serveris pārstartēts, un ieraksts saglabājies.
 
-Vēl jāpārbauda: Docker būve un sējuma saglabāšanās uz ARM64 servera, publiskā HTTPS adrese datorā un telefonā, Claude savienotājs un T2 ekrānuzņēmumi.
+Pārbaudīts uz ARM64 servera 21.12.2026:
+
+| Pārbaude | Rezultāts |
+|---|---|
+| `docker compose build` (`aarch64`) | Attēls uzbūvēts bez kļūdām |
+| Pirmā palaišana | Migrācija `0001`, 5 programmas un 18 iespējas; konteiners `healthy` |
+| Paroles jaucējvērtība no `.env` | Compose to nolasa burtiski (sākas ar `$argon2id$`) |
+| Datu saglabāšanās (O2) | 19 ieraksti pirms un pēc `restart`, kā arī pēc `down` + `up -d` |
+| Rezerves kopija | `scripts.backup_db` izveidoja kopiju (ar integritātes pārbaudi) |
+| Publiskā HTTPS adrese | `/healthz` → ok, CSS → 200; lapa ar stilu datorā un tālrunī |
+| MCP caur publisko adresi | `scripts.mcp_smoke` → OK |
+| Claude savienotājs | Pievienots bez autentifikācijas; Host/Origin pārbaude to nenoraida |
+| T2 jautājumi | Sk. `docs/DARBA_LAPA_T1_T3.md` un `docs/ekranuznemumi/` |
+
+Nav pārbaudīts: datubāzes atjaunošana no rezerves kopijas (procedūra ir aprakstīta `DEPLOYMENT.md`).
 
 ## 10. Ierobežojumi
 

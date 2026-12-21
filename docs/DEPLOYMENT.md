@@ -1,6 +1,6 @@
 # GrantFinder deployment guide (Docker Compose + Cloudflare Tunnel)
 
-Status: **prepared, not yet executed.** The container has not been built yet (no Docker on the development PC). Every step below that has not been run on the target host is a manual step for the owner. Internal host names, IP addresses and user names are deliberately not written here.
+Status: **executed on 2026-12-21** on an ARM64 host (build, start, persistence, backup, tunnel, external check, Claude connector). Not tested: restore from a backup. Internal host names, IP addresses and user names are deliberately not written here.
 
 Target: a Linux ARM64 host with Docker and Docker Compose; public URL `https://grantfinder.blackprint.uk` through a dedicated Cloudflare Tunnel.
 
@@ -88,6 +88,16 @@ The app listens on **127.0.0.1:8000 of the host only**. Nothing else needs to be
 
   and route DNS: `cloudflared tunnel route dns <tunnel-name> grantfinder.blackprint.uk`.
 - If `cloudflared` runs in a container on a Docker network, attach the `grantfinder` service to that network and use `service: http://grantfinder:8000` instead.
+- Variant used on 2026-12-21: a dashboard-managed tunnel in its own container, separate from any other tunnel on the host. The token is kept outside the repository in a `chmod 600` file:
+
+  ```bash
+  docker run -d --name grantfinder-tunnel --restart unless-stopped --network host \
+    --env-file ~/grantfinder-tunnel/token.env --read-only --cap-drop ALL \
+    --security-opt no-new-privileges cloudflare/cloudflared:latest \
+    tunnel --no-autoupdate --metrics 127.0.0.1:20251 run
+  ```
+
+  In the dashboard: the tunnel → Routes → Add route → Published application → `grantfinder.blackprint.uk` → `http://127.0.0.1:8000` (the DNS record is created automatically).
 - Do not expose SSH, the Docker socket, or any other service through this hostname. Never print or commit the tunnel token.
 
 ## 6. External verification
@@ -98,7 +108,7 @@ From another network (phone on mobile data):
 - `https://grantfinder.blackprint.uk/healthz` → `{"status":"ok"}`.
 - From the development PC: `.\.venv\Scripts\python.exe -m scripts.mcp_smoke https://grantfinder.blackprint.uk/mcp` → `OK`.
 
-Then connect Claude: **Settings → Connectors → Add custom connector**, URL `https://grantfinder.blackprint.uk/mcp`. If the connection fails, check `docker compose logs grantfinder` for a rejected Host or Origin header and add the logged value to `GRANTFINDER_MCP_ALLOWED_HOSTS` / `GRANTFINDER_MCP_ALLOWED_ORIGINS` in `.env`, then `docker compose up -d`.
+Then connect Claude: **Plugins → Add → Add custom connector** (no sign-in), URL `https://grantfinder.blackprint.uk/mcp`. If the connection fails, check `docker compose logs grantfinder` for a rejected Host or Origin header and add the logged value to `GRANTFINDER_MCP_ALLOWED_HOSTS` / `GRANTFINDER_MCP_ALLOWED_ORIGINS` in `.env`, then `docker compose up -d`.
 
 ## 7. Backup and restore
 

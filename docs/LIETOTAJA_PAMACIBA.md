@@ -36,6 +36,7 @@ Noklikšķini uz nosaukuma. Redzams termiņš un dienas līdz tam, maksimālais 
 1. Augšā labajā stūrī nospied **Admin sign in**. Ievadi lietotājvārdu un paroli (lektoram tos nosūta personīgi).
 2. Jauns ieraksts: **Opportunities → Add opportunity**. Labošana: atver ierakstu → **Edit**.
 3. Aizpildi laukus (* = obligāts). Ja vērtība nav zināma, atstāj lauku tukšu.
+   Datuma lauka secību nosaka pārlūka valoda: ja redzams `mm/dd/yyyy`, 2027. gada 2. janvāris ir `01/02/2027`. Pēc saglabāšanas pārbaudi datumu ieraksta skatā (mēnesis tur ir ar burtiem).
 4. Nospied **Create opportunity** / **Save changes**. Pēc saglabāšanas redzams „Opportunity created.” / „Changes saved.”
 5. Programmas: **Programmes → Add programme / Edit**. Programmas dzēst nevar, lai iespējas nezaudētu savu programmu.
 6. Beigās nospied **Sign out**.
@@ -57,11 +58,11 @@ Izlabo laukus (ievadītās vērtības paliek) un saglabā vēlreiz.
 
 ## 5. MCP servera pievienošana Claude
 
-1. Atver Claude (claude.ai vai lietotni) → **Settings → Connectors**.
-2. Nospied **Add custom connector**.
+1. Atver claude.ai pārlūkā → **Plugins** (vecākā izkārtojumā **Customize → Connectors**).
+2. Nospied **Add → Add custom connector**.
 3. Nosaukums: `GrantFinder`; URL: `https://grantfinder.blackprint.uk/mcp`. Autentifikācija nav vajadzīga, jo rīki tikai lasa.
-4. Saglabā. Sarakstā jāparādās 4 rīkiem: `search_opportunities`, `get_opportunity_details`, `get_upcoming_deadlines`, `list_programmes`.
-5. Jaunā sarunā ieslēdz savienotāju (rīku izvēlnē) un uzdod jautājumu, piem.:
+4. Saglabā un nospied **Connect**. Sarakstā jāparādās 4 rīkiem: `search_opportunities`, `get_opportunity_details`, `get_upcoming_deadlines`, `list_programmes`.
+5. Jaunā sarunā ieslēdz savienotāju (**+ → Plugins → Connectors**) un uzdod jautājumu, piem.:
    - „Kuri konkursi ar fiksētu termiņu noslēdzas nākamo 30 dienu laikā?”
    - „Kuras iespējas atbilst TRL 6 un ļauj pieteikties vienam pieteicējam?”
    - „Parādi detaļas par Machine Vision Pilot Lines 2027.”
