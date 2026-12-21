@@ -5,13 +5,13 @@ GrantFinder is a web application for finding and managing funding opportunities 
 - people using the web interface (dashboard, searchable list, details, admin editing), and
 - an AI assistant using read-only tools (REST API / optional MCP adapter).
 
-> **Status:** early development (Stage 1: project skeleton and health endpoint). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> **Status:** early development (Stage 2: database schema and migrations). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 >
 > All demo data in this project will be **fictional**.
 
 ## Requirements
 
-- Python 3.12 or newer (the deployment target uses 3.12; local development has been tested on 3.13)
+- Python 3.12 (deployment target 3.12.3; local development uses 3.12.10)
 - Git
 - Docker Compose (optional, added in a later stage)
 
@@ -20,10 +20,11 @@ GrantFinder is a web application for finding and managing funding opportunities 
 ### Windows (PowerShell)
 
 ```powershell
-py -3.13 -m venv .venv            # or: py -3.12 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env       # optional for now
 .\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m alembic upgrade head   # creates/updates data/grantfinder.db
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -34,6 +35,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 cp .env.example .env              # optional for now
 .venv/bin/python -m pytest
+.venv/bin/python -m alembic upgrade head          # creates/updates data/grantfinder.db
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -48,13 +50,24 @@ Settings are read from environment variables with the prefix `GRANTFINDER_`, or 
 | Variable | Values | Default |
 |---|---|---|
 | `GRANTFINDER_ENVIRONMENT` | `development`, `test`, `production` | `development` |
+| `GRANTFINDER_DATABASE_URL` | SQLAlchemy URL | `sqlite:///./data/grantfinder.db` |
 
 In `production`, interactive API docs (`/docs`, `/openapi.json`) are disabled.
+
+## Database
+
+SQLite through SQLAlchemy 2, with schema changes managed by Alembic migrations in `migrations/`. Two related tables:
+
+- `programmes`: funding programmes (unique name, organisation, website).
+- `opportunities`: individual calls; each belongs to one programme (foreign key, deletion of a referenced programme is refused).
+
+Foreign keys are enforced on every SQLite connection. Domain rules (score 1–10, TRL 1–9, funding ≥ 0, fixed deadline requires a date, …) are also enforced by CHECK constraints in the database. The database file lives in `data/` and is never committed.
 
 ## Project layout
 
 ```text
-app/            FastAPI application (config, routes, services, models, templates)
+app/            FastAPI application (config, database, models; later routes, services, templates)
+migrations/     Alembic migration scripts
 tests/          pytest test suite
 docs/           development status, RTU documentation (Latvian)
 uzvednes.md     prompt journal (Latvian)

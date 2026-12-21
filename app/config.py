@@ -20,6 +20,8 @@ class Settings(BaseSettings):
 
     app_name: str = "GrantFinder"
     environment: Literal["development", "test", "production"] = "development"
+    # SQLite file in a dedicated data directory (git-ignored; a volume in Docker).
+    database_url: str = "sqlite:///./data/grantfinder.db"
 
 
 @lru_cache

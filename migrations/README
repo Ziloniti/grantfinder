@@ -1,0 +1,9 @@
+Alembic migrations for GrantFinder (SQLite, batch mode).
+
+Apply:     python -m alembic upgrade head
+New:       python -m alembic revision --autogenerate -m "describe change"
+           -> always review the generated file before committing.
+Status:    python -m alembic current
+
+The database URL comes from GRANTFINDER_DATABASE_URL (default sqlite:///./data/grantfinder.db).
+Back up the database file before applying migrations to real data.

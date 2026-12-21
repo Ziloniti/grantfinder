@@ -2,7 +2,7 @@
 
 Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurnāls. Noslēpumi tiek rediģēti. Tiek reģistrētas tikai reālas MI kļūdas.
 
-**Reālo MI kļūdu skaits:** 2 (nepieciešamas ≥ 3). Abas ir nelielas, tehniskas kļūdas.
+**Reālo MI kļūdu skaits:** 3 (nepieciešamas ≥ 3). Visas ir nelielas, tehniskas kļūdas; žurnāls tiek turpināts.
 
 ---
 
@@ -31,3 +31,24 @@ Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurn�
 - **Pierādījums:** komandas izvade: `port 8000 in use: True`, kam seko 404 kļūda un `Cannot find a process with the process identifier`.
 - **Labojums:** serveris palaists uz brīva porta 8010; svešais process netika aiztikts. Ports dokumentēts `CLAUDE.md` un README.
 - **Pārbaude:** `GET http://127.0.0.1:8010/healthz` → `{"status":"ok"}`.
+
+---
+
+## 2026-12-21: Python 3.12 instalēšana un 2. posms: relāciju shēma un migrācijas
+
+**Uzvedne:**
+> Jā, instalē Python 3.12 un tad pārejam uz 2. posmu.
+
+**MI darbības:**
+- Instalēja Python 3.12.10 tikai lietotāja kontam (`winget --scope user`, oficiālā python.org versija, verificēts instalētāja hash). PATH un esošais `py` palaidējs netika mainīti. `.venv` tika izveidota no jauna ar Python 3.12.10, un testi izgāja: 2 passed.
+- Izveidoja SQLAlchemy modeļus `Programme` (1) → (N) `Opportunity`, Alembic migrāciju `0001`, ārējo atslēgu ieslēgšanu katram SQLite savienojumam un CHECK ierobežojumus datu noteikumiem.
+- Uzrakstīja 25 shēmas testus (kopā 27), katru ar savu pagaidu datubāzi.
+
+**Rezultāts:** `pytest`: 27 passed (Python 3.12.10). `alembic upgrade head` → `0001 (head)`.
+
+### MI kļūda #3: automātiski ģenerētā migrācija atsaucās uz neimportētu tipu
+- **Kas bija nepareizi:** MI izveidoja pielāgotu kolonnas tipu `UTCDateTime`, bet nekonfigurēja, kā Alembic to attēlo migrācijās. Ģenerētajā migrācijas failā bija `app.database.UTCDateTime()` bez importa, tāpēc palaišana beigtos ar `NameError`.
+- **Kā atklāta:** MI pārskatīja ģenerēto migrācijas failu pirms palaišanas (projekta noteikums: katru automātiski ģenerētu migrāciju pārskata).
+- **Pierādījums:** migrācijas faila 30. un 55. rindā `sa.Column('created_at', app.database.UTCDateTime(), ...)`, kamēr failā importēti tikai `op` un `sa`.
+- **Labojums:** migrācijā tips aizstāts ar `sa.DateTime()` (SQLite tas glabājas tāpat), un `migrations/env.py` pievienota `render_item` funkcija, lai nākamās migrācijas neimportē lietotnes kodu.
+- **Pārbaude:** migrācija izpildās gan testos, gan ar `alembic upgrade head`. Tests `test_migrations_match_orm_models` apstiprina, ka shēma pēc migrācijas atbilst modeļiem (diff = []).
