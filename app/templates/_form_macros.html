@@ -1,0 +1,40 @@
+{% macro error_for(errors, name) -%}
+{% if errors.get(name) %}<span class="field-error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro describedby(errors, name, hint=False) -%}
+{% set ids = [] %}{% if hint %}{% set _ = ids.append(name ~ '-hint') %}{% endif %}{% if errors.get(name) %}{% set _ = ids.append(name ~ '-error') %}{% endif %}
+{% if ids %}aria-describedby="{{ ids | join(' ') }}"{% endif %}{% if errors.get(name) %} aria-invalid="true"{% endif %}
+{%- endmacro %}
+
+{% macro input(name, label, values, errors, type="text", hint=None, required=False, attrs="", full=False) -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}{% if full %} full{% endif %}">
+  <label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}" {{ attrs | safe }} {{ describedby(errors, name, hint) }}>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {{ error_for(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro select(name, label, options, values, errors, hint=None, required=False, empty=None) -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}{% if required %} *{% endif %}</label>
+  <select id="{{ name }}" name="{{ name }}" {{ describedby(errors, name, hint) }}>
+    {% if empty is not none %}<option value="">{{ empty }}</option>{% endif %}
+    {% for value, text in options %}
+    <option value="{{ value }}" {% if values.get(name, '') == value|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {{ error_for(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro textarea(name, label, values, errors, hint=None) -%}
+<div class="field full{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <textarea id="{{ name }}" name="{{ name }}" {{ describedby(errors, name, hint) }}>{{ values.get(name, '') }}</textarea>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {{ error_for(errors, name) }}
+</div>
+{%- endmacro %}

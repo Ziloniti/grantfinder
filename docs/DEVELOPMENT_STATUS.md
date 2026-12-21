@@ -30,8 +30,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 | 2 | Relational schema and Alembic migrations | [done] `ed95964` |
 | 3 | Idempotent synthetic demo dataset | [done] `a14de92` |
 | 4 | Search and validation services | [done] `ff0c3c5` |
-| 5 | Dashboard and opportunity views | [done] |
-| 6 | Administrator authentication and validated editing | [pending] |
+| 5 | Dashboard and opportunity views | [done] `621d82b` |
+| 6 | Administrator authentication and validated editing | [done] |
 | 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [pending] |
 | 8 | Docker packaging and persistence | [pending] |
 | 9 | RTU technical description and user guide | [pending] |
@@ -116,4 +116,21 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
 - **Design notes:** dashboard cards link to the matching filtered list; expired deadlines are struck through with "closed N days ago"; funding is always shown with its basis; unknown values are written out ("Unknown", "Not verified", "Not scored"); source links are rendered only for http(s) URLs with `rel="noopener noreferrer"`; invalid filter values are ignored with a visible message. The pipeline bars use `<progress>` (no inline styles, compatible with a strict CSP).
 - **Commands and results:** `pytest -q` → 115 passed. Live check with uvicorn on port 8010 against the seeded `data/grantfinder.db`: `/`, `/opportunities`, `/opportunities/1`, `/programmes`, `/static/css/app.css`, `/healthz` → 200; `/opportunities/999` → 404; TRL 6 + solo filter → "5 opportunities match" plus the unknown-TRL note.
 - **Pending (manual):** visual check in a desktop and a mobile browser (owner). No browser automation is available in this environment.
-- **Commit:** `feat: build responsive GrantFinder dashboard and opportunity views` (hash recorded in Stage 6).
+- **Commit:** `feat: build responsive GrantFinder dashboard and opportunity views` `621d82b`.
+
+### 2026-12-21: Stage 6: administrator authentication and validated editing [done]
+
+- **Scope:** single administrator login (Argon2id hash from the environment), signed session cookie, CSRF tokens, login throttling, authenticated create/edit for opportunities and programmes, security headers, request size limit, production fail-safe configuration, and a password-hash helper script.
+- **Files:** `app/auth.py`, `app/config.py`, `app/main.py`, `app/routes/admin.py`, `app/templating.py`, `app/templates/{base,login,_form_macros}.html`, `app/templates/{opportunities,programmes}/form.html`, list/detail templates (admin-only controls), `app/schemas/opportunity.py` (cross-field fix), `scripts/hash_password.py`, `tests/test_auth.py`, `tests/test_validation.py`, `tests/test_health.py`, `.env.example`, `requirements.txt` (+python-multipart, itsdangerous, argon2-cffi).
+- **Security design:**
+  - Each write route uses `require_admin` (server-side) and checks the CSRF token. Anonymous GET of a form redirects to login; anonymous POST → 403, nothing saved. Read routes never change data.
+  - Session cookie `grantfinder_session`: signed (itsdangerous), HttpOnly, SameSite=Lax, Secure in production, 8 h lifetime. The session is regenerated on login. Logout is a POST with CSRF.
+  - Login: constant-time username comparison and a dummy hash verification (no username enumeration via timing). After 5 failures within 15 minutes, login is locked for that client (in-memory, single process). Behind a tunnel all clients share one address, so the lockout is effectively global; this is a documented limitation that slows brute force.
+  - `next=` redirect targets are restricted to local paths (open-redirect protection).
+  - Production refuses to start without an Argon2 hash and a ≥ 32-character non-placeholder session secret (`ConfigurationError`). Development without a hash: login disabled; without a secret: a random per-process secret.
+  - Headers: CSP `script-src 'none'; style-src 'self'; frame-ancestors 'none'`, nosniff, X-Frame-Options DENY, Referrer-Policy, HSTS in production. Request bodies over 1 MB → 413 (except `/mcp`, which has its own 4 MiB limit).
+  - Password hash creation: `python -m scripts.hash_password` (getpass, no shell history). The printed `.env` line uses single quotes; verified that pydantic-settings/python-dotenv read the `$` characters literally. **Docker Compose `env_file` reading of the same line is pending verification on Spark 2.**
+- **Forms:** field-specific messages next to each input (`aria-invalid`, `aria-describedby`), a summary of errors at the top, entered values preserved, nothing saved on error (400). Flash message after a successful save.
+- **Bug found and fixed:** cross-field rules (TRL order, deadline/date) ran only after all single-field rules passed, so users had to submit twice to see every error. Found by `test_invalid_form_shows_field_errors_and_keeps_values`. Regression tests were added in `test_validation.py` (`uzvednes.md` mistake #5).
+- **Commands and results:** `pytest -q` → 155 passed.
+- **Commit:** `feat: add administrator authentication and validated editing` (hash recorded in Stage 7).

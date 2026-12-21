@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <h1>Programmes</h1>
-  {% block head_actions %}{% endblock %}
+  {% if current_admin(request) %}<a class="btn btn-primary" href="/programmes/new">Add programme</a>{% endif %}
 </div>
 {% if programmes %}
 <table class="data-table">
@@ -13,7 +13,7 @@
       <th scope="col">Organisation</th>
       <th scope="col">Website</th>
       <th scope="col" class="num">Opportunities</th>
-      {% block extra_head %}{% endblock %}
+      {% if current_admin(request) %}<th scope="col"><span class="visually-hidden">Actions</span></th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -26,7 +26,7 @@
         {% if link %}<a href="{{ link }}" rel="noopener noreferrer" target="_blank">{{ p.website_url }}</a>{% else %}<span class="muted">Unknown</span>{% endif %}
       </td>
       <td data-label="Opportunities" class="num"><a href="/opportunities?programme_id={{ p.id }}">{{ count }}</a></td>
-      {% block extra_cell scoped %}{% endblock %}
+      {% if current_admin(request) %}<td data-label="Actions"><a href="/programmes/{{ p.id }}/edit">Edit</a></td>{% endif %}
     </tr>
   {% endfor %}
   </tbody>

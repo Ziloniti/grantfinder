@@ -10,7 +10,7 @@
   </div>
   <div class="head-actions">
     {{ status_badge(opp.status) }}
-    {% block detail_actions %}{% endblock %}
+    {% if current_admin(request) %}<a class="btn btn-primary" href="/opportunities/{{ opp.id }}/edit">Edit</a>{% endif %}
   </div>
 </div>
 

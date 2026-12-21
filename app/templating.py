@@ -6,6 +6,7 @@ from urllib.parse import urlparse
 
 from fastapi.templating import Jinja2Templates
 
+from app.auth import csrf_token, current_admin, pop_flash
 from app.models import Opportunity
 from app.services.opportunities import days_remaining, deadline_state
 from app.services.serializers import FUNDING_BASIS_TEXT
@@ -78,4 +79,7 @@ templates.env.globals.update(
     deadline_state=deadline_state,
     trl_text=trl_text,
     funding_basis_text=FUNDING_BASIS_TEXT,
+    current_admin=current_admin,
+    csrf_token=csrf_token,
+    pop_flash=pop_flash,
 )

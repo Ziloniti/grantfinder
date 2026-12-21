@@ -2,7 +2,7 @@
 
 Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurnāls. Noslēpumi tiek rediģēti. Tiek reģistrētas tikai reālas MI kļūdas.
 
-**Reālo MI kļūdu skaits:** 3 (nepieciešamas ≥ 3). Visas ir nelielas, tehniskas kļūdas; žurnāls tiek turpināts.
+**Reālo MI kļūdu skaits:** 5 (nepieciešamas ≥ 3). Žurnāls tiek turpināts.
 
 ---
 
@@ -71,3 +71,33 @@ Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurn�
 - Sēklošanas skripts raksta datus tikai tukšā datubāzē, tāpēc tas nekad nepārraksta cilvēka labojumus.
 
 **Rezultāts:** `pytest`: 37 passed. Skripts: pirmā palaišana izveidoja 5 + 18 ierakstus, otrā neko nemainīja.
+
+---
+
+## 2026-12-21: 4.–6. posms: serviss, saskarne, autentifikācija
+
+**Uzvedne:**
+> Jā, izpildi 4. līdz 8. posmu pēc kārtas.
+
+**MI darbības (saīsināti):**
+- 4. posms: kopīgā servisa slānis (meklēšana, filtri, termiņi, kopsavilkums) un ievades pārbaude ar saprotamiem paziņojumiem. Ieraksti ar nezināmu TRL vai finansējumu netiek klusi izmesti: to skaits un paskaidrojums tiek atgriezts.
+- 5. posms: Jinja2 skati (panelis, saraksts ar 10 filtriem, ieraksta skats, programmas), lokāls CSS bez CDN un JavaScript, mobilais izkārtojums.
+- 6. posms: administratora pieteikšanās (Argon2id), CSRF, pieteikšanās bloķēšana pēc 5 neveiksmēm, drošības galvenes, pievienošanas un labošanas formas. Ražošanas režīmā lietotne atsakās startēt bez īstiem noslēpumiem.
+
+**Rezultāts:** `pytest`: 155 passed.
+
+### MI kļūda #4: formas veidnē atstātas nestrādājošas rindas
+- **Kas bija nepareizi:** veidnē `opportunities/form.html` MI atstāja divas „melnraksta” rindas ar `if false` izteiksmēm, kas izmantoja neeksistējošus Jinja filtrus (`zip`, `attr_pair`). Jinja filtrus pārbauda kompilēšanas laikā, tāpēc formas lapa nestrādātu vispār.
+- **Kā atklāta:** MI pārlasīja paša uzrakstīto veidni pirms testu palaišanas.
+- **Pierādījums:** `grep -n "if false"` atrada 23. un 38. rindu.
+- **Labojums:** rindas izdzēstas; `grep` apstiprina, ka `zip`/`attr_pair` veidnēs vairs nav.
+- **Pārbaude:** testi, kas atver formu (`test_edit_form_prefills_current_values`, `test_create_opportunity_via_form`), izgāja.
+
+### MI kļūda #5: savstarpējās lauku pārbaudes rādīja kļūdas „pa kārtām”
+- **Kas bija nepareizi:** 4. posmā MI uzrakstīja pārbaudes, kas salīdzina divus laukus (TRL min ≤ max, fiksētam termiņam vajag datumu), tā, ka tās izpildījās tikai tad, ja visi pārējie lauki jau bija derīgi. Lietotājs ar nederīgu vērtējumu un apgrieztu TRL diapazonu vispirms redzētu tikai vienu kļūdu un pēc labošanas nākamo.
+- **Kā atklāta:** 6. posma tīmekļa testā `test_invalid_form_shows_field_errors_and_keeps_values` tika iesniegtas vairākas kļūdas vienlaikus; TRL kļūdas paziņojums lapā neparādījās.
+- **Pierādījums:** `AssertionError: 'Maximum TRL must be greater than or equal to minimum TRL.' in '<!DOCTYPE html>...'`.
+- **Labojums:** savstarpējās pārbaudes tagad izpildās arī tad, ja citi lauki ir nederīgi. Tās tiek izlaistas tikai tad, ja nederīgs ir kāds no abiem salīdzināmajiem laukiem.
+- **Pārbaude:** pievienoti regresijas testi `test_cross_field_errors_reported_with_other_errors` un `test_cross_field_check_skipped_when_compared_field_invalid`; kopā 155 passed.
+
+Piezīme: tajā pašā testā bija arī testa kļūda. Vērtība `"not a url"` satur atstarpes, tāpēc lietotne pareizi atbildēja „cannot contain spaces”, nevis gaidīto paziņojumu par shēmu. Tests tika izlabots; lietotnes uzvedība bija pareiza.

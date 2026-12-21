@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <h1>Opportunities</h1>
-  {% block head_actions %}{% endblock %}
+  {% if current_admin(request) %}<a class="btn btn-primary" href="/opportunities/new">Add opportunity</a>{% endif %}
 </div>
 
 <form class="filters" method="get" action="/opportunities" aria-label="Search and filter">

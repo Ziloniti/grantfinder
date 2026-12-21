@@ -6,4 +6,7 @@ pydantic-settings==2.16.4
 SQLAlchemy==2.1.10
 alembic==1.20.1
 Jinja2==3.1.6
+python-multipart==0.0.37  # HTML form parsing
+itsdangerous==2.2.0  # signed session cookies
+argon2-cffi==25.1.0  # Argon2id password hashing
 tzdata==2026.6  # IANA time zones (Europe/Riga) on Windows / slim images

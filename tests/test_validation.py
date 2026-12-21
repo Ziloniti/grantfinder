@@ -72,6 +72,20 @@ def test_multiple_errors_reported_together():
     assert {"title", "relevance_score", "source_url"} <= set(info.value.errors)
 
 
+def test_cross_field_errors_reported_with_other_errors():
+    """Regression: TRL-order and deadline rules used to be checked only after all
+    single-field rules passed, so users had to submit twice to see every error."""
+    with pytest.raises(InputValidationError) as info:
+        validate_opportunity_input(valid_form(relevance_score="15", trl_min="8", trl_max="3", deadline=""))
+    assert set(info.value.errors) == {"relevance_score", "trl_max", "deadline"}
+
+
+def test_cross_field_check_skipped_when_compared_field_invalid():
+    with pytest.raises(InputValidationError) as info:
+        validate_opportunity_input(valid_form(trl_min="abc", trl_max="3"))
+    assert info.value.errors == {"trl_min": "Enter a whole number."}
+
+
 def test_blank_optional_fields_become_unknown():
     data = validate_opportunity_input(
         valid_form(deadline_type="unknown", deadline="", funding_max_eur="", funding_rate_pct="",

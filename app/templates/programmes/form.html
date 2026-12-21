@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_form_macros.html" as f %}
+{% set heading = "Add programme" if mode == "new" else "Edit programme" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/programmes">← All programmes</a></p>
+<h1>{{ heading }}</h1>
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  Nothing was saved. Please correct the highlighted fields.
+</div>
+{% endif %}
+<form method="post" class="panel" novalidate
+      action="{{ '/programmes/new' if mode == 'new' else '/programmes/' ~ programme.id ~ '/edit' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  <div class="form-grid">
+    {{ f.input("name", "Name", values, errors, required=True, attrs='maxlength="200"') }}
+    {{ f.input("organisation", "Organisation", values, errors, required=True, attrs='maxlength="200"') }}
+    {{ f.input("website_url", "Website", values, errors, type="url", full=True, hint="Optional; must start with https:// or http://") }}
+    {{ f.textarea("description", "Description", values, errors) }}
+  </div>
+  <p class="hint">Programmes cannot be deleted, so that opportunities never lose their programme.</p>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "Create programme" if mode == "new" else "Save changes" }}</button>
+    <a class="btn" href="/programmes">Cancel</a>
+  </div>
+</form>
+{% endblock %}

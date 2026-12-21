@@ -69,19 +69,28 @@ class OpportunityInput(BaseModel):
         return check_range(v, 1, 10, "Relevance score")
 
 
-def _cross_field_errors(data: OpportunityInput) -> dict[str, str]:
+def _cross_field_errors(values: dict, invalid: set[str]) -> dict[str, str]:
+    """Rules that compare two fields. They run even when other, unrelated fields are
+    invalid, so the user sees every problem at once (skipped only if one of the two
+    compared fields is itself invalid)."""
     errors: dict[str, str] = {}
-    if data.deadline_type is DeadlineType.FIXED and data.deadline is None:
-        errors["deadline"] = "A fixed deadline needs a date."
-    if data.deadline_type is not DeadlineType.FIXED and data.deadline is not None:
-        errors["deadline"] = "Leave the date empty for rolling or unknown deadlines, or choose 'fixed'."
-    if data.trl_min is not None and data.trl_max is not None and data.trl_min > data.trl_max:
-        errors["trl_max"] = "Maximum TRL must be greater than or equal to minimum TRL."
+    if not invalid & {"deadline_type", "deadline"}:
+        is_fixed = str(values.get("deadline_type") or DeadlineType.UNKNOWN) == DeadlineType.FIXED
+        has_date = values.get("deadline") is not None
+        if is_fixed and not has_date:
+            errors["deadline"] = "A fixed deadline needs a date."
+        if not is_fixed and has_date:
+            errors["deadline"] = "Leave the date empty for rolling or unknown deadlines, or choose 'fixed'."
+    if not invalid & {"trl_min", "trl_max"}:
+        low, high = values.get("trl_min"), values.get("trl_max")
+        if low is not None and high is not None and int(low) > int(high):
+            errors["trl_max"] = "Maximum TRL must be greater than or equal to minimum TRL."
     return errors
 
 
 def validate_opportunity_input(raw: dict) -> OpportunityInput:
-    """Validate raw input (form or dict). Empty strings mean 'not given'."""
+    """Validate raw input (form or dict). Empty strings mean 'not given'.
+    Raises InputValidationError listing every invalid field."""
     cleaned = blank_to_none(raw, keep_text=("title", "source_url"))
     # Optional fields with a non-null default fall back to that default when not given.
     for key in ("description", "deadline_type", "funding_basis", "consortium_requirement", "status"):
@@ -93,8 +102,10 @@ def validate_opportunity_input(raw: dict) -> OpportunityInput:
         errors = field_errors(exc)
         if "programme_id" in errors:
             errors["programme_id"] = "Choose a programme."
+        for field, message in _cross_field_errors(cleaned, set(errors)).items():
+            errors.setdefault(field, message)
         raise InputValidationError(errors) from exc
-    errors = _cross_field_errors(data)
+    errors = _cross_field_errors(data.model_dump(), set())
     if errors:
         raise InputValidationError(errors)
     return data

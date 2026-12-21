@@ -18,7 +18,16 @@
         <a href="/programmes" {% if path.startswith('/programmes') %}aria-current="page"{% endif %}>Programmes</a>
       </nav>
       <div class="account">
-        {% block account %}{% endblock %}
+        {% set admin = current_admin(request) %}
+        {% if admin %}
+        <span>Signed in as <strong>{{ admin }}</strong></span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <button type="submit">Sign out</button>
+        </form>
+        {% else %}
+        <a href="/login?next={{ request.url.path | urlencode }}">Admin sign in</a>
+        {% endif %}
       </div>
     </div>
   </header>
@@ -26,7 +35,8 @@
     <div class="container">Demo data: every programme and funding call shown here is <strong>fictional</strong>. Links point to example.com.</div>
   </div>
   <main id="main" class="container">
-    {% block flash %}{% endblock %}
+    {% set flash_message = pop_flash(request) %}
+    {% if flash_message %}<div class="alert alert-success" role="status">{{ flash_message }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer class="container footer">

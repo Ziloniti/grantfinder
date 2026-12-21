@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% import "_form_macros.html" as f %}
+{% set heading = "Add opportunity" if mode == "new" else "Edit opportunity" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<p class="breadcrumb">
+  {% if opp %}<a href="/opportunities/{{ opp.id }}">← Back to {{ opp.title }}</a>{% else %}<a href="/opportunities">← All opportunities</a>{% endif %}
+</p>
+<h1>{{ heading }}</h1>
+<p class="muted">Fields marked * are required. Leave a field empty when the value is unknown; it will be shown as "Unknown".</p>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  Nothing was saved. Please correct {{ errors | length }} field{{ 's' if errors | length != 1 }}:
+  <ul>{% for name, msg in errors.items() %}<li><a href="#{{ name }}">{{ name | replace('_', ' ') }}</a>: {{ msg }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" class="panel" novalidate
+      action="{{ '/opportunities/new' if mode == 'new' else '/opportunities/' ~ opp.id ~ '/edit' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  <div class="form-grid">
+    <div class="field{% if errors.get('programme_id') %} has-error{% endif %}">
+      <label for="programme_id">Programme *</label>
+      <select id="programme_id" name="programme_id" {{ f.describedby(errors, 'programme_id') }}>
+        <option value="">Choose a programme…</option>
+        {% for p in programmes %}
+        <option value="{{ p.id }}" {% if values.get('programme_id', '') == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+      {{ f.error_for(errors, 'programme_id') }}
+    </div>
+    {{ f.input("title", "Title", values, errors, required=True, attrs='maxlength="300"') }}
+    {{ f.input("source_url", "Source link", values, errors, type="url", required=True, full=True,
+               hint="Official call page, starting with https://", attrs='maxlength="2048"') }}
+
+    <div class="field{% if errors.get('deadline_type') %} has-error{% endif %}">
+      <label for="deadline_type">Deadline type</label>
+      <select id="deadline_type" name="deadline_type" aria-describedby="deadline_type-hint">
+        {% for v in deadline_types %}<option value="{{ v.value }}" {% if values.get('deadline_type') == v.value %}selected{% endif %}>{{ v | label }}</option>{% endfor %}
+      </select>
+      <span class="hint" id="deadline_type-hint">Fixed needs a date; rolling and unknown must have no date.</span>
+      {{ f.error_for(errors, 'deadline_type') }}
+    </div>
+    {{ f.input("deadline", "Deadline date", values, errors, type="date") }}
+
+    {{ f.input("funding_max_eur", "Maximum funding (€)", values, errors, type="number", attrs='min="0" step="1"',
+               hint="Whole euros. Leave empty if unknown.") }}
+    <div class="field{% if errors.get('funding_basis') %} has-error{% endif %}">
+      <label for="funding_basis">Funding basis</label>
+      <select id="funding_basis" name="funding_basis" aria-describedby="funding_basis-hint">
+        {% for v in funding_bases %}<option value="{{ v.value }}" {% if values.get('funding_basis') == v.value %}selected{% endif %}>{{ v | label }}</option>{% endfor %}
+      </select>
+      <span class="hint" id="funding_basis-hint">Is the maximum per applicant or for the whole consortium?</span>
+      {{ f.error_for(errors, 'funding_basis') }}
+    </div>
+    {{ f.input("funding_rate_pct", "Funding rate (%)", values, errors, type="number", attrs='min="0" max="100"',
+               hint="0–100, share of eligible costs.") }}
+
+    {{ f.input("trl_min", "TRL minimum", values, errors, type="number", attrs='min="1" max="9"', hint="1–9") }}
+    {{ f.input("trl_max", "TRL maximum", values, errors, type="number", attrs='min="1" max="9"', hint="1–9, not below minimum") }}
+
+    <div class="field{% if errors.get('consortium_requirement') %} has-error{% endif %}">
+      <label for="consortium_requirement">Applicants</label>
+      <select id="consortium_requirement" name="consortium_requirement">
+        {% for v in consortium_options %}<option value="{{ v.value }}" {% if values.get('consortium_requirement') == v.value %}selected{% endif %}>{{ v | label }}</option>{% endfor %}
+      </select>
+      {{ f.error_for(errors, 'consortium_requirement') }}
+    </div>
+    <div class="field{% if errors.get('status') %} has-error{% endif %}">
+      <label for="status">Pipeline status</label>
+      <select id="status" name="status">
+        {% for v in statuses %}<option value="{{ v.value }}" {% if values.get('status') == v.value %}selected{% endif %}>{{ v | label }}</option>{% endfor %}
+      </select>
+      {{ f.error_for(errors, 'status') }}
+    </div>
+
+    {{ f.input("relevance_score", "Relevance score", values, errors, type="number", attrs='min="1" max="10"',
+               hint="1–10, your own assessment. Empty = not scored.") }}
+    {{ f.input("last_verified_at", "Last verified", values, errors, type="date",
+               hint="Date the facts were last checked against the official source.") }}
+    {{ f.input("next_action", "Next action", values, errors, full=True, attrs='maxlength="1000"') }}
+    {{ f.textarea("description", "Description", values, errors) }}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ "Create opportunity" if mode == "new" else "Save changes" }}</button>
+    <a class="btn" href="{{ '/opportunities/' ~ opp.id if opp else '/opportunities' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
