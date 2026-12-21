@@ -52,3 +52,22 @@ Hronoloģisks MI rīka (Claude Code, modelis Claude Opus 5.5) lietošanas žurn�
 - **Pierādījums:** migrācijas faila 30. un 55. rindā `sa.Column('created_at', app.database.UTCDateTime(), ...)`, kamēr failā importēti tikai `op` un `sa`.
 - **Labojums:** migrācijā tips aizstāts ar `sa.DateTime()` (SQLite tas glabājas tāpat), un `migrations/env.py` pievienota `render_item` funkcija, lai nākamās migrācijas neimportē lietotnes kodu.
 - **Pārbaude:** migrācija izpildās gan testos, gan ar `alembic upgrade head`. Tests `test_migrations_match_orm_models` apstiprina, ka shēma pēc migrācijas atbilst modeļiem (diff = []).
+
+---
+
+## 2026-12-21: Docker jautājums, T1 skaidrojums un 3. posms: demonstrācijas dati
+
+**Uzvedne 1:**
+> Vai vari instalēt arī Docker? Un kas ir T1 tēma?
+
+**MI darbības:** MI pārbaudīja vidi, neko nemainot: WSL2 nav instalēts, sesija nav ar administratora tiesībām. Docker netika instalēts, jo tam vajag administratora tiesības, WSL2, datora pārstartēšanu un, iespējams, Docker Desktop licenci uz darba datora. MI ieteica konteineru testus veikt Spark 2 (ARM64) izvietošanas laikā. Par T1 MI atzina, ka nav redzējis kursa prasības, un lūdza dokumentu.
+
+**Uzvedne 2:**
+> [pievienots kursa dokuments Nosleguma_darba_prasibas.pdf] Ok, T1 apstiprināta. Izlaid Docker un pārejam uz 3. posmu.
+
+**MI darbības:**
+- No kursa dokumenta noskaidroja: termiņš un aizstāvēšana ir 21.12.2026; MCP serveris ir obligāts (V3, O4, O5); O2 pārbauda, pievienojot ierakstu un pārstartējot serveri. RTU kontrolsaraksts pārveidots pēc prasībām O1–O7.
+- Izveidoja fiktīvu datu kopu (5 programmas, 18 iespējas). Termiņi ir relatīvi pret atsauces datumu, un dati ir pielāgoti T2 jautājumiem.
+- Sēklošanas skripts raksta datus tikai tukšā datubāzē, tāpēc tas nekad nepārraksta cilvēka labojumus.
+
+**Rezultāts:** `pytest`: 37 passed. Skripts: pirmā palaišana izveidoja 5 + 18 ierakstus, otrā neko nemainīja.

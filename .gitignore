@@ -34,6 +34,8 @@ backups/
 
 # Owner's master prompt: contains internal infrastructure details, kept out of Git
 GrantFinder_Claude_Code_Master_Prompt.md
+# Course brief (lecturer's document), kept locally for reference only
+Nosleguma_darba_prasibas.pdf
 
 # Editors / OS
 .vscode/
