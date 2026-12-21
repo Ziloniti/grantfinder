@@ -2,6 +2,7 @@
 built by running the real Alembic migrations (not Base.metadata.create_all)."""
 
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -40,3 +41,15 @@ def migrated_engine(database_url: str) -> Iterator[Engine]:
 def db_session(migrated_engine: Engine) -> Iterator[Session]:
     with sessionmaker(bind=migrated_engine, expire_on_commit=False)() as session:
         yield session
+
+
+# Fixed reference date for deterministic demo data (the course defence date).
+REF_DATE = date(2026, 12, 21)
+
+
+@pytest.fixture
+def seeded_session(db_session: Session) -> Session:
+    from app.demo_data import seed_demo_data
+
+    assert seed_demo_data(db_session, REF_DATE).seeded
+    return db_session

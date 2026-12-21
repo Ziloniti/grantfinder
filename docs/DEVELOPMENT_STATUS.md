@@ -28,8 +28,8 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 |---|---|---|
 | 1 | Repository initialisation, config, health endpoint, smoke test | [done] `517cf1e` |
 | 2 | Relational schema and Alembic migrations | [done] `ed95964` |
-| 3 | Idempotent synthetic demo dataset | [done] |
-| 4 | Search and validation services | [pending] |
+| 3 | Idempotent synthetic demo dataset | [done] `a14de92` |
+| 4 | Search and validation services | [done] |
 | 5 | Dashboard and opportunity views | [pending] |
 | 6 | Administrator authentication and validated editing | [pending] |
 | 7 | Read-only REST API and AI tool contracts (+ MCP adapter) | [pending] |
@@ -88,5 +88,22 @@ Markers: [done] [pending] [blocked]. A stage's commit hash is filled in during t
 - **Commands and results:**
   - `.\.venv\Scripts\python.exe -m pytest -q` → 37 passed (Python 3.12.10).
   - `python -m scripts.seed_demo_data` on `data/grantfinder.db` → "Seeded 5 fictional programmes and 18 fictional opportunities (reference date 2026-12-21)." Second run → "Database already contains data (5 programmes, 18 opportunities). Nothing was changed."
-- **Commit:** `feat: add idempotent synthetic demo dataset` (hash recorded in Stage 4).
+- **Commit:** `feat: add idempotent synthetic demo dataset` `a14de92`.
 - **Next:** Stage 4: search/filter/deadline/summary services and validation schemas with user-friendly messages.
+
+### 2026-12-21: Stage 4: search and validation services [done]
+
+Owner authorised Stages 4–8 to run back to back (one tested commit per stage; stop before admin password, GitHub and deployment).
+
+- **Scope:** Pydantic input schemas with user-friendly, field-specific messages; shared search/filter/sort/pagination; upcoming deadlines; dashboard summary; validated create/update of opportunities and programmes; JSON serializers for the API and tools.
+- **Files:** `app/schemas/{common,opportunity,programme}.py`, `app/services/{opportunities,programmes,serializers}.py`, `tests/test_services.py`, `tests/test_validation.py`, `tests/conftest.py` (`seeded_session`, `REF_DATE`).
+- **Rules implemented (tested):**
+  - TRL filter: a record matches only if **both** bounds are known and `trl_min ≤ TRL ≤ trl_max`. Records left out because of an unknown or half-known range are counted (`excluded_unknown_trl`) and explained in `notes`. The same applies to minimum funding with unknown amounts.
+  - Upcoming deadlines: fixed deadlines from today to today + N days inclusive (N = 0–365), soonest first. Rolling, unknown and expired deadlines are excluded. "Today" is passed in, so tests are deterministic.
+  - Deadline states: `upcoming` (fixed, ≥ today), `expired`, `rolling`, `unknown`; `open` = upcoming or rolling.
+  - Default sort "deadline": open fixed deadlines soonest first, then rolling, unknown, and expired (most recent first). Other sorts come from an allowlist; NULLs always sort last.
+  - Text search is case-insensitive over title, description, programme name and organisation; LIKE wildcards are escaped.
+  - Summary: counts only (open, expired, unknown deadline, upcoming 30 days, active pipeline, high relevance ≥ 8, per status). No funding totals, because amounts with different bases or unknown values cannot be added up meaningfully.
+  - Invalid input raises `InputValidationError({field: message})` and nothing is saved. Error messages exist for blank title, http(s) URL (rejects `javascript:` and missing scheme), negative or non-integer funding, rate 0–100, score 1–10, TRL 1–9, TRL min ≤ max, fixed deadline ⇔ date, date format, enum values and an existing programme. Programme names are unique case-insensitively.
+- **Commands and results:** `pytest -q` → 101 passed.
+- **Commit:** `feat: implement opportunity search and validation services` (hash recorded in Stage 5).
