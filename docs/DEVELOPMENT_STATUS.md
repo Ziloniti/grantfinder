@@ -200,7 +200,7 @@ Owner authorised Stages 4–8 to run back to back (one tested commit per stage; 
 
 ## Remaining (owner actions, in order)
 
-1. Official work sheet (T1–T3): copy the results and sign (V10).
+1. Work sheet (V10): `docs/Darba_lapa_Kalnins_Karlis.docx` and `.pdf` are in the repository, because the submission system accepts one file (the ZIP). Review and sign.
 2. Final commit and push; ZIP `Kalnins_Karlis_noslegums.zip` from that commit (`git archive`, then `scripts.check_no_secrets --zip`).
 3. Send the lecturer the test login personally.
 4. After grading: make the repository private; remove the Cloudflare route if the demo is no longer needed.

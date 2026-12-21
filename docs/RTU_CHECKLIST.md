@@ -23,7 +23,7 @@ Statusi: [done] izpildīts, [pending] gaida, [blocked] bloķēts.
 | V7 | `uzvednes.md`: uzvedņu žurnāls, ≥ 3 reālas MI kļūdas | 7 reālas kļūdas dokumentētas | Pārskatīt | [done] |
 | V8 | Prezentācija (6–12 slaidi) | `docs/prezentacija.pptx` un `.pdf` (10 slaidi + rezerves slaids), reāli ekrānuzņēmumi; plāns `docs/PREZENTACIJA.md` | Pārskatīt pirms aizstāvēšanas | [done] |
 | V9 | `Kalnins_Karlis_noslegums.zip` | - | Izveidot tikai pēc gala pārbaudes | [pending] |
-| V10 | T1, T2, T3 tabulas | `docs/DARBA_LAPA_T1_T3.md` (T2 aizpildīta pēc reālas pārbaudes) | Pārnest uz oficiālo darba lapu un parakstīt | [pending] |
+| V10 | T1, T2, T3 tabulas | `docs/Darba_lapa_Kalnins_Karlis.pdf`, `.docx` un `docs/DARBA_LAPA_T1_T3.md` (T2 aizpildīta pēc reālas pārbaudes) | Pārskatīt un parakstīt | [done], paraksts [pending] |
 
 ## Tehniskās prasības
 

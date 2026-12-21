@@ -1,6 +1,8 @@
-# Darba lapa: tabulas T1, T2, T3 (melnraksts)
+# Darba lapa: tabulas T1, T2, T3
 
-Aizpildi oficiālajā darba lapā. **T2 kolonnas „Izsauktais rīks” un „Sakrīt” ir aizpildītas pēc reālas pārbaudes ar Claude 21.12.2026.** Gaidāmās atbildes attiecas uz datiem, kas sēkloti 21.12.2026, un jautājumiem, kas uzdoti tajā pašā dienā; citā dienā tās jānolasa lapā.
+Kurss: Mākslīgā intelekta pamati (MI programmatūras izstrādē). Autors: Kārlis Kalniņš. Šī pati darba lapa Word un PDF formātā: `docs/Darba_lapa_Kalnins_Karlis.docx`, `docs/Darba_lapa_Kalnins_Karlis.pdf`.
+
+**T2 kolonnas „Izsauktais rīks” un „Sakrīt” ir aizpildītas pēc reālas pārbaudes ar Claude 21.12.2026.** Gaidāmās atbildes attiecas uz datiem, kas sēkloti 21.12.2026, un jautājumiem, kas uzdoti tajā pašā dienā; citā dienā tās jānolasa lapā.
 
 ## T1. Pieteikums
 
@@ -30,12 +32,12 @@ Ekrānuzņēmumi: `docs/ekranuznemumi/1.png` … `5.png` (redzams jautājums, iz
 | Nr. | Vienums | Saite vai faila nosaukums | Pārbaudīju |
 |---|---|---|---|
 | V1 | Publicētās lapas adrese | https://grantfinder.blackprint.uk | jā, 21.12.2026: dators un tālrunis |
-| V2 | GitHub repozitorija saite | https://github.com/Ziloniti/grantfinder | _commit skaits ≥ 8: jā (pārbaudīt GitHub)_ |
+| V2 | GitHub repozitorija saite | https://github.com/Ziloniti/grantfinder | jā, 21.12.2026: 14 commit (vajag ≥ 8) |
 | V3 | MCP servera adrese | https://grantfinder.blackprint.uk/mcp; rīki: search_opportunities, get_opportunity_details, get_upcoming_deadlines, list_programmes | jā, 21.12.2026: `mcp_smoke` → OK, Claude savienotājs pievienots |
 | V4 | MCP pārbaudes ekrānuzņēmumi | docs/ekranuznemumi/1.png–5.png | jā, 21.12.2026: 5 no 5 sakrīt |
-| V5 | Tehniskais apraksts | docs/TEHNISKAIS_APRAKSTS.md | |
-| V6 | Lietotāja pamācība | docs/LIETOTAJA_PAMACIBA.md | |
-| V7 | Uzvedņu žurnāls | uzvednes.md | |
-| V8 | Prezentācija | docs/prezentacija.pptx (arī docs/prezentacija.pdf) | |
-| V9 | Projekta arhīvs (ZIP) | Kalnins_Karlis_noslegums.zip | |
-| V10 | Šī darba lapa ar T1, T2 un T3 | _oficiālā darba lapa_ | |
+| V5 | Tehniskais apraksts | docs/TEHNISKAIS_APRAKSTS.md | ir repozitorijā |
+| V6 | Lietotāja pamācība | docs/LIETOTAJA_PAMACIBA.md | ir repozitorijā |
+| V7 | Uzvedņu žurnāls | uzvednes.md | ir repozitorijā; 7 reālas MI kļūdas (vajag ≥ 3) |
+| V8 | Prezentācija | docs/prezentacija.pptx (arī docs/prezentacija.pdf) | ir repozitorijā; 10 slaidi un rezerves slaids |
+| V9 | Projekta arhīvs (ZIP) | Kalnins_Karlis_noslegums.zip | veidots no gala commit ar `git archive` |
+| V10 | Šī darba lapa ar T1, T2 un T3 | docs/Darba_lapa_Kalnins_Karlis.pdf (arī .docx) | ir repozitorijā |

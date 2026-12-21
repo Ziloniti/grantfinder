@@ -7,7 +7,7 @@ GrantFinder is a web application for finding and managing funding opportunities 
 
 > **Status:** Stages 1–9 done (code, tests, packaging, documentation). Deployed on 2026-12-21: <https://grantfinder.blackprint.uk> (MCP: `https://grantfinder.blackprint.uk/mcp`).
 >
-> Latvian course documentation: [technical description](docs/TEHNISKAIS_APRAKSTS.md), [user guide](docs/LIETOTAJA_PAMACIBA.md), [prompt journal](uzvednes.md), [T1–T3 draft](docs/DARBA_LAPA_T1_T3.md). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> Latvian course documentation: [technical description](docs/TEHNISKAIS_APRAKSTS.md), [user guide](docs/LIETOTAJA_PAMACIBA.md), [prompt journal](uzvednes.md), [work sheet T1–T3](docs/DARBA_LAPA_T1_T3.md) ([PDF](docs/Darba_lapa_Kalnins_Karlis.pdf)). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 >
 > All demo data in this project will be **fictional**.
 
